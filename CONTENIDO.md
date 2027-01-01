@@ -32,6 +32,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **Informes** · «PLAN DE GUARDIA» (avisos críticos y a vigilar, con la primera frase de su recomendación) | `app.js` (`planDeGuardia`, `abrirInforme`, `textoPlanoInforme`) | Propio, a partir de los avisos de la ronda | **Recomienda** |
 | **Calculadoras** · Valores derivados y «Qué criterio cumple» | `index.html` (`#screen-calc`), `app.js` | Propio, con criterios CHUB | Calcula |
 | **Calculadoras** · Recirculación | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula |
+| **Calculadoras** · DO₂ y VO₂ | `index.html` (`#pane-o2`), `app.js`, `reglas.js` (`oxigeno`) | Fórmulas: las mismas que los valores derivados de la ronda (propio). Objetivo DO₂/VO₂ 3:1: CHUB | Calcula |
 | **Calculadoras** · Heparina según protocolo (bolo, perfusión en UI/kg/h, bivalirudina) | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula (dosis según la pauta del protocolo) |
 | **Calculadoras** · RESP y SAVE | `index.html` (`#screen-calc`), `app.js` | Otras publicaciones (Schmidt) | Calcula |
 | **¿Cumple indicaciones mi paciente?** (diseño nuevo) · VV: los mismos criterios de «Qué criterio cumple»; VA y ECPR: criterios, exclusiones y contraindicaciones del protocolo | `nuevo.js`, `reglas.js` (`indicacionVA`, `indicacionECPR`), `app.js` (`calcCriterios`) | CHUB y SCAI; lógica propia | Calcula (dice qué criterio cumple; no indica la ECMO) |

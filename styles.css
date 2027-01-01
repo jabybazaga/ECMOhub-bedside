@@ -673,10 +673,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .outbox{flex:1 1 0;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
 .outbox .big{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
 #pane-resp .outrow,#pane-save .outrow{display:none}
-#pane-hep .card{padding:14px 14px 12px}
-#pane-hep .hint{margin:0 0 8px}
-#pane-hep .slider{margin-bottom:0}
-#pane-hep .slider .lbl{margin-bottom:0}
+#pane-hep .card,#pane-o2 .card{padding:14px 14px 12px}
+#pane-hep .hint,#pane-o2 .hint{margin:0 0 8px}
+#pane-hep .slider,#pane-o2 .slider{margin-bottom:0}
+#pane-hep .slider .lbl,#pane-o2 .slider .lbl{margin-bottom:0}
 .hep-eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 6px;padding:7px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
 .hep-eq b{font-family:var(--mono);font-size:15px;font-weight:600}
 .hep-eq span{font-size:13px;color:var(--ink-2)}
@@ -1375,3 +1375,8 @@ html[data-theme="noche"] .folio{filter:brightness(.82)}
 .aviso-ini small{font-size:12px;color:var(--ink-3);text-align:center}
 /* acceso al diseño nuevo, en Inicio */
 .linkcard.din{width:100%;border:0;text-align:left;font-family:inherit;min-height:48px;margin:18px 0 0;cursor:pointer}
+
+/* DO₂ y VO₂: la parte del aporte que se consume */
+.o2-bar{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden;margin:8px 0}
+.o2-bar i{display:block;height:100%;border-radius:5px;transition:width .2s}
+#pane-o2 .out{margin:8px 0 14px;padding:12px}

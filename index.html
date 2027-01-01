@@ -8,7 +8,7 @@
 <title>ECMO a pie de cama</title>
 <meta name="description" content="Consulta rápida a pie de cama del protocolo de ECMO del CHUB: ronda diaria, calculadoras y referencia VV/VA.">
 
-<link rel="manifest" href="manifest.json?v=51">
+<link rel="manifest" href="manifest.json?v=52">
 <link rel="apple-touch-icon" href="ecmo-chub-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="ecmo-chub-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -268,6 +268,7 @@
       <div class="chips" id="calc-chips">
         <button class="on" data-tab="criterios">Indicación</button>
         <button data-tab="recirc">Recirculación</button>
+        <button data-tab="o2">DO₂ y VO₂</button>
         <button data-tab="hep">Heparina</button>
         <button data-tab="resp">RESP</button>
         <button data-tab="save">SAVE</button>
@@ -348,6 +349,44 @@
             <div class="big" id="recirc-val">—</div>
             <div class="sub" id="recirc-msg"></div>
           </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-o2">
+        <div class="card">
+          <h3>DO₂ y VO₂</h3>
+          <p class="hint">Oxígeno que llega a los tejidos y oxígeno que gastan.</p>
+          <div class="hep-out">
+            <div class="outbox"><div class="lbl2">DO₂ · aporte</div><div class="big" id="o2-do">—</div><div class="sub" id="o2-do-s"></div></div>
+            <div class="outbox"><div class="lbl2">VO₂ · consumo</div><div class="big" id="o2-vo">—</div><div class="sub" id="o2-vo-s"></div></div>
+          </div>
+          <div class="out">
+            <div class="lbl2">DO₂ / VO₂ · objetivo 3 o más</div>
+            <div class="big" id="o2-dv">—</div>
+            <div class="o2-bar" aria-hidden="true"><i id="o2-bar"></i></div>
+            <div class="sub" id="o2-msg"></div>
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>Gasto cardiaco total</span><b><span id="o2-gc-v">5</span> L/min</b></div>
+            <input type="range" id="o2-gc" min="1" max="15" step="0.1" value="5" aria-label="Gasto cardiaco total en litros por minuto">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>Hemoglobina</span><b><span id="o2-hb-v">9</span> g/dL</b></div>
+            <input type="range" id="o2-hb" min="4" max="18" step="0.1" value="9" aria-label="Hemoglobina en gramos por decilitro">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>SaO₂ arterial</span><b><span id="o2-sa-v">92</span> %</b></div>
+            <input type="range" id="o2-sa" min="50" max="100" step="1" value="92" aria-label="Saturación arterial en porcentaje">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>SvO₂ verdadera</span><b><span id="o2-sv-v">65</span> %</b></div>
+            <input type="range" id="o2-sv" min="30" max="90" step="1" value="65" aria-label="Saturación venosa verdadera en porcentaje">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>PaO₂</span><b><span id="o2-pa-v">70</span> mmHg</b></div>
+            <input type="range" id="o2-pa" min="30" max="500" step="1" value="70" aria-label="PaO₂ en milímetros de mercurio">
+          </div>
+          <p class="hint" style="margin:12px 0 0">En VV, usa la SvO₂ verdadera y no la premembrana: la recirculación la sube y el VO₂ sale bajo. En VA, el gasto total es el nativo más el flujo de la bomba.</p>
         </div>
       </div>
 
@@ -849,7 +888,7 @@
     <div class="content">
       <div class="acerca-id">
         <img src="logo.jpg" alt="" width="64" height="64">
-        <div><b>ECMO HUB bedside</b><span>Versión 51</span></div>
+        <div><b>ECMO HUB bedside</b><span>Versión 52</span></div>
       </div>
       <p class="acerca-copy">© 2026 Luis Javier Pérez Bazaga. Todos los derechos reservados.</p>
       <p class="acerca-p">Desarrollada en el Servicio de Medicina Intensiva del Hospital Universitario de Badajoz (grupo de ECMO móvil).</p>
@@ -940,7 +979,7 @@
         <label class="srow"><span class="sd">Firma</span><input type="text" class="sinput" data-set="firma" placeholder="Tu nombre" maxlength="40"></label>
         <label class="srow"><span class="sd">Boxes de la unidad</span><input type="number" class="sinput num" data-set="boxes" min="1" max="40" inputmode="numeric"></label>
       </div>
-      <p class="about">ECMO a pie de cama · versión 51 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
+      <p class="about">ECMO a pie de cama · versión 52 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
     </div>
   </section>
 

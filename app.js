@@ -64,7 +64,7 @@
   var actual = "inicio";
   try { history.replaceState({ s: "inicio", d: 0 }, "", qDiseno ? location.pathname : undefined); } catch (e) { /* sin historial */ }
   // Foco: al abrir una capa se lleva dentro y no sale con el tabulador; al cerrarla vuelve a donde estaba.
-  var CAPA_EL = { hoja: "sheet", esquema: "viewer", crisis: "crisis", menu: "n-menu" };
+  var CAPA_EL = { hoja: "sheet", esquema: "viewer", crisis: "crisis", menu: "n-menu", cartel: "n-cartel" };
   var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
   function capaEl(n) { return CAPA_EL[n] ? document.getElementById(CAPA_EL[n]) : null; }
   document.addEventListener("keydown", function (e) {
@@ -505,7 +505,7 @@
   }
 
   // ---------- Calculadoras: chips ----------
-  var CALC_TABS = ["criterios", "recirc", "hep", "resp", "save"];
+  var CALC_TABS = ["criterios", "recirc", "o2", "hep", "resp", "save"];
   document.getElementById("calc-chips").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-tab]");
     if (!btn) return;
@@ -544,6 +544,24 @@
   }
   [spre, spost, svEl].forEach(function (el) { el.addEventListener("input", updateRecirc); });
   updateRecirc();
+
+  // ---------- DO₂ y VO₂ ----------
+  var O2 = { gc: "o2-gc", hb: "o2-hb", sao2: "o2-sa", svo2: "o2-sv", pao2: "o2-pa" };
+  function updateO2() {
+    var o = {};
+    Object.keys(O2).forEach(function (k) {
+      var el = document.getElementById(O2[k]); o[k] = Number(el.value);
+      document.getElementById(O2[k] + "-v").textContent = k === "gc" || k === "hb" ? n1(o[k]) : el.value;
+    });
+    var r = window.ECMO_REGLAS.oxigeno(o), ok = isFinite(r.dv), col = !ok ? "var(--ink)" : r.dv < 2 ? "var(--crit)" : r.dv < 3 ? "var(--warn)" : "var(--good)";
+    $("#o2-do").innerHTML = n0(r.do2) + "<small>mL/min</small>"; $("#o2-do-s").textContent = "CaO₂ " + n1(r.cao2) + " mL/dL";
+    $("#o2-vo").innerHTML = ok ? n0(r.vo2) + "<small>mL/min</small>" : "—"; $("#o2-vo-s").textContent = ok ? "Extracción " + n0(r.ext) + " %" : "";
+    $("#o2-dv").textContent = ok ? n1(r.dv) : "—"; $("#o2-dv").style.color = col;
+    $("#o2-bar").style.width = ok ? Math.min(100, r.ext) + "%" : "0"; $("#o2-bar").style.background = col;
+    $("#o2-msg").textContent = !ok ? "La SvO₂ tiene que ser menor que la SaO₂." : r.dv < 2 ? "Por debajo de 2 el aporte es inadecuado. Subir flujo, corregir hemoglobina o reducir el consumo." : r.dv < 3 ? "Por debajo del objetivo del protocolo, 3:1." : "En el objetivo del protocolo, 3:1 o más.";
+  }
+  Object.keys(O2).forEach(function (k) { document.getElementById(O2[k]).addEventListener("input", updateO2); });
+  updateO2();
 
   // ---------- Heparina ----------
   var hpeso = document.getElementById("hpeso"), hritmo = document.getElementById("hritmo");
@@ -1959,6 +1977,7 @@
     });
     [["criterios", "Indicación de ECMO VV", "Murray, APSS, PaFiO₂, índice de oxigenación y criterios ELSO, CESAR, ECMOnet, EOLIA"],
       ["recirc", "Recirculación", "Fórmula del protocolo para VV con SpreO₂, SpostO₂ y SvO₂"],
+      ["o2", "DO₂ y VO₂", "Aporte y consumo de oxígeno, CaO₂, extracción y relación DO₂/VO₂. DO2 VO2"],
       ["hep", "Heparina", "Bolo de canulación, dosis actual en UI/kg/h y bivalirudina"],
       ["resp", "RESP score", "Supervivencia en ECMO respiratorio (Schmidt 2014)"],
       ["save", "SAVE score", "Supervivencia en ECMO VA (Schmidt 2015)"]].forEach(function (c) {

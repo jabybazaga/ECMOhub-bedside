@@ -2,7 +2,7 @@
 // Service worker de la app "ECMO a pie de cama".
 // Sube la versión de CACHE_NAME cada vez que cambies los ficheros
 // para que el móvil descargue la versión nueva.
-const CACHE_NAME = "ecmo-pie-de-cama-v51";
+const CACHE_NAME = "ecmo-pie-de-cama-v52";
 const ASSETS = [
   "./",
   "index.html",
@@ -27,6 +27,9 @@ const ASSETS = [
   "img/nuevo/portada.webp",
   "img/nuevo/colibri.webp",
   "img/nuevo/vacio.webp",
+  "img/nuevo/maletas.webp",
+  "img/nuevo/maletas-ancha.webp",
+  "img/nuevo/maletas-mini.webp",
   "img/nuevo/portada-ancha.webp",
   "img/nuevo/colibri-ancha.webp",
   "img/nuevo/vv.webp",
@@ -78,6 +81,17 @@ self.addEventListener("fetch", (event) => {
 
   // Los vídeos de las perlas van directos a la red: se piden por trozos
   // (respuestas 206) que la caché no admite, y pesan demasiado para guardarlos.
+  // Los de la portada sí se guardan al verlos: son pequeños y la app los pide enteros.
+  const portada = /\/img\/nuevo\/[\w-]+\.mp4$/.test(req.url.split("?")[0]) && !req.headers.has("range");
+  if (portada) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res.status === 200) { const copy = res.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)); }
+        return res;
+      }))
+    );
+    return;
+  }
   if (/\.(mp4|webm|mov|m4v)$/i.test(req.url.split("?")[0])) return;
 
   let isImage = false;
