@@ -45,7 +45,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **Perlas** · Hemofiltro, membrana, respirador VV, destete, cavitación, condensación | `perlas/perlas.json`, `perlas-interactivas.js` | CHUB; respirador VV también Ann Intensive Care 2023; animaciones propias | Informa |
 | **Perlas** · Síndrome de Arlequín (algoritmo simplificado) | `perlas/perlas.json` (`algoritmo`), `perlas-interactivas.js` | CHUB e indicaciones del equipo | **Recomienda** |
 | **Supervivencia** · Registro ELSO al alta y por clase de riesgo | `index.html` (`#screen-datos`), `app.js` (`renderSurv`) | ELSO (Live Registry) y EOLIA | Informa |
-| **Fuentes** | `index.html` (`#screen-fuentes`) | CHUB, ELSO y otras publicaciones | Informa |
+| **Fuentes** y bibliografía del protocolo (referencias con enlace DOI) | `index.html` (`#screen-fuentes`) | CHUB, ELSO y otras publicaciones | Informa |
 | **Acerca de** y aviso clínico | `index.html` (`#screen-acerca`, `#aviso-ini`), `app.js` | Propio | Informa |
 
 ## Qué recomienda y qué no, en la ronda y el informe

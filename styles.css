@@ -755,6 +755,11 @@ html[data-theme="oscuro"] .resbar .cp,html[data-theme="noche"] .resbar .cp{backg
 .src-row{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2);line-height:1.5}
 .src-row:last-child{border-bottom:0}
 .src-row em{font-style:normal;color:var(--ink)}
+.src-row>.pill{flex:none;align-self:flex-start;min-width:46px;margin:1px 0 0;text-align:center}
+.bib-h{margin:28px 2px 6px}
+a.src-row.bib{align-items:center;min-height:48px;text-decoration:none}
+.src-row.bib span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.src-row.bib svg{flex:none;width:18px;height:18px;color:var(--accent)}
 
 /* ---- Checklists ---- */
 /* Checklists: maletas virtuales */
