@@ -273,7 +273,9 @@
     [["portada", 0], ["colibri", 1]].forEach(function (x) {
       var v = { n: x[0], pic: $$(".n-sl picture", ini)[x[1]], ve: false, f: "" };
       vids.push(v);
-      new IntersectionObserver(function (e) { v.ve = e[e.length - 1].isIntersecting; mueve(); }, { threshold: .25 }).observe(v.pic);
+      // Tras cargar la página: sin la hoja de estilos las portadas se apilan y parecerían visibles las dos.
+      var mira = function () { new IntersectionObserver(function (e) { v.ve = e[e.length - 1].isIntersecting; mueve(); }, { threshold: .25 }).observe(v.pic); };
+      if (document.readyState === "complete") mira(); else window.addEventListener("load", mira);
     });
     document.addEventListener("ecmo:pantalla", function () { setTimeout(mueve, 50); });
     document.addEventListener("visibilitychange", mueve);
