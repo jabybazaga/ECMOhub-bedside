@@ -246,7 +246,45 @@
     };
   }
 
-  var api = { evaluar: evaluar };
+  // ---------- ¿Cumple indicaciones? ----------
+  // VA: el protocolo plantea la asistencia en el shock cardiogénico refractario con perfil
+  // INTERMACS 1–2 o SCAI D–E. «Refractario» = IC < 2,2 con hipotensión o hipoperfusión
+  // pese a volemia óptima y fármacos a dosis altas.
+  // o: { ic, perf, vol, farm: booleanos; scai: "A".."E"; intermacs: 1..7; abs, rel: nº marcadas }
+  function indicacionVA(o) {
+    o = o || {};
+    var falta = [];
+    if (!o.ic) falta.push("IC < 2,2 L/min/m²");
+    if (!o.perf) falta.push("hipotensión o hipoperfusión");
+    if (!o.vol) falta.push("volemia optimizada");
+    if (!o.farm) falta.push("fármacos a dosis altas");
+    var refractario = !falta.length;
+    var perfil = o.scai === "D" || o.scai === "E" || o.intermacs === 1 || o.intermacs === 2;
+    if (!perfil) falta.push("SCAI D–E o INTERMACS 1–2");
+    var vacio = falta.length === 5 && !o.scai && !o.intermacs && !o.abs && !o.rel;
+    var v = o.abs > 0 ? "ex" : vacio ? "fd" : (refractario && perfil) ? "si" : "no";
+    return { v: v, refractario: refractario, perfil: perfil, falta: falta, cumple: 5 - falta.length, total: 5 };
+  }
+
+  // ECPR: el protocolo da dos listas que no coinciden. «si» = cumple las indicaciones
+  // (≤ 65 años, intrahospitalaria); «qz» = solo encaja en el paciente ideal (< 70 años, también
+  // extrahospitalaria). La asistolia inicial excluye salvo en el TEP, que se elige aparte.
+  // o: { edad: "65"|"69"|"70"; lugar: "intra"|"extra"; pres, rosc15: true|false|null;
+  //      ritmo: "fv"|"tep"|"otro"|"asistolia"; ex: nº de exclusiones marcadas }
+  function indicacionECPR(o) {
+    o = o || {};
+    var no = [], falta = [];
+    var ex = (o.ex || 0) + (o.pres === false ? 1 : 0) + (o.ritmo === "asistolia" ? 1 : 0);
+    if (!o.edad) falta.push("edad"); else if (o.edad === "70") no.push("edad ≥ 70 años");
+    if (!o.lugar) falta.push("lugar de la parada");
+    if (o.pres !== true && o.pres !== false) falta.push("si fue presenciada");
+    if (!o.ritmo) falta.push("ritmo o causa"); else if (o.ritmo === "otro") no.push("ritmo inicial distinto de FV/TV");
+    if (o.rosc15 !== true && o.rosc15 !== false) falta.push("minutos de RCP"); else if (o.rosc15 === false) no.push("menos de 15 min de RCP convencional");
+    var v = ex ? "ex" : no.length ? "no" : falta.length ? "fd" : (o.edad === "65" && o.lugar === "intra") ? "si" : "qz";
+    return { v: v, no: no, falta: falta, ex: ex };
+  }
+
+  var api = { evaluar: evaluar, indicacionVA: indicacionVA, indicacionECPR: indicacionECPR };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ECMO_REGLAS = api;
 })(typeof self !== "undefined" ? self : this);
