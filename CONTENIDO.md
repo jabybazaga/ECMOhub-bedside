@@ -12,7 +12,6 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **CHUB** | Protocolo ECMO del Servicio de Medicina Intensiva del Complejo Hospitalario Universitario de Badajoz (aprobado el 02/05/2024) y sus anexos. Pertenece a sus autores. |
 | **Otras publicaciones** | Fuentes externas que no son ELSO: Algoritmos ECMO v2 del Hospital Clínic (2025), SCAI SHOCK (Naidu 2022), Kapur 2022, RESP y SAVE (Schmidt 2014-2015), EOLIA (Combes 2018) y Crs en ECMO VV (Ann Intensive Care 2023). |
 | **Propio** | Lo escrito para la app: calculadoras, motor de reglas de la ronda, redacción del informe, perlas interactivas y textos de apoyo. Usa umbrales de CHUB o ELSO, pero la lógica y la redacción son de la app. |
-| **Registro SES** | Módulo de registro de llamadas. Solo tiene sentido dentro del servicio: columnas del Excel de la unidad, hospitales de Extremadura, carpeta de SharePoint y flujo de Power Automate. |
 
 > En pantalla, el contenido del protocolo lleva la etiqueta **CHUB**. Todas las fuentes externas, ELSO incluida, llevan la etiqueta **EXTERNO** (o **EXT** en Fuentes): hoy no hay una etiqueta «ELSO» separada.
 
@@ -46,9 +45,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **Perlas** · Hemofiltro, membrana, respirador VV, destete, cavitación, condensación | `perlas/perlas.json`, `perlas-interactivas.js` | CHUB; respirador VV también Ann Intensive Care 2023; animaciones propias | Informa |
 | **Perlas** · Síndrome de Arlequín (algoritmo simplificado) | `perlas/perlas.json` (`algoritmo`), `perlas-interactivas.js` | CHUB e indicaciones del equipo | **Recomienda** |
 | **Supervivencia** · Registro ELSO al alta y por clase de riesgo | `index.html` (`#screen-datos`), `app.js` (`renderSurv`) | ELSO (Live Registry) y EOLIA | Informa |
-| **Fuentes** | `index.html` (`#screen-fuentes`) | CHUB, ELSO y otras publicaciones | Informa |
-| **Inicio** · «Iniciar traslado» | `index.html`, `app.js` | Registro SES | Registra |
-| **Registro de llamadas** · Formulario, listas cerradas, columnas calculadas (Año, Semestre, Grupo de edad, driving pressure) y envío al registro | `registro.js`, `xlsx.js`, `config.js`, `app.js` | Registro SES | Registra / Calcula |
+| **Fuentes** y bibliografía del protocolo (referencias con enlace DOI) | `index.html` (`#screen-fuentes`) | CHUB, ELSO y otras publicaciones | Informa |
 | **Acerca de** y aviso clínico | `index.html` (`#screen-acerca`, `#aviso-ini`), `app.js` | Propio | Informa |
 
 ## Qué recomienda y qué no, en la ronda y el informe

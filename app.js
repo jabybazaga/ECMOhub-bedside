@@ -43,7 +43,7 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // ---------- navegación entre pantallas ----------
-  var screenNames = ["inicio", "ronda", "calc", "vv", "va", "anticoag", "complicaciones", "escalas", "checklists", "perlas", "datos", "fuentes", "informes", "registro", "acerca", "buscar", "ajustes"];
+  var screenNames = ["inicio", "ronda", "calc", "vv", "va", "anticoag", "complicaciones", "escalas", "checklists", "perlas", "datos", "fuentes", "informes", "acerca", "buscar", "ajustes"];
   var screens = {};
   screenNames.forEach(function (n) { screens[n] = document.getElementById("screen-" + n); });
 
@@ -127,7 +127,6 @@
     if (name === "buscar") { var q = document.getElementById("q"); if (q) { q.focus(); renderSearch(); } }
     if (name === "inicio") updateHero();
     if (name === "informes") renderListaInformes();
-    if (name === "registro") renderRegistro();
     if (name === "datos") renderSurv();
     if (name === "perlas") cargarPerlas();
     if (name === "ajustes") { syncAjustes(); renderFavs(); }
@@ -866,271 +865,6 @@
       pintarMaleta();
     }
   });
-
-  // ---------- Registro de llamadas (envío al registro en Excel) ----------
-  // Cada llamada se guarda en este dispositivo con las columnas del Excel de la unidad
-  // (registro.js) y se envía en un .xlsx (xlsx.js) generado sin conexión.
-  // Estados: «pendiente de enviar» (nunca enviada o cambiada después) y «pendiente de confirmar»
-  // (enviada; se borra del móvil cuando el usuario confirma que el archivo está en Entradas app).
-  var REG_KEY = "ecmo_llamadas";
-  var ENV_KEY = "ecmo_llamadas_envio";
-  var CONFIG = window.ECMO_CONFIG || { metodoEnvio: "compartir" };
-  var SVG_CARPETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg>';
-  var SVG_AMBU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V7a1 1 0 0 1 1-1h11v11"/><path d="M14 10h4l3.5 3.5V17h-2"/><path d="M5 17h1M11 17h3"/><circle cx="8.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M8 8.5v4M6 10.5h4"/></svg>';
-  var REG = window.ECMO_REGISTRO;
-  function getLlamadas() { try { return JSON.parse(ls(REG_KEY) || "[]"); } catch (e) { return []; } }
-  function setLlamadas(l) { ls(REG_KEY, JSON.stringify(l)); }
-  function pendiente(x) { return !x.exportado || x.mod > x.exportado; }
-  function porConfirmar(x) { return !pendiente(x); }
-  // Último envío: { ids, nombre, preguntar } — preguntar muestra «¿Lo has guardado en Entradas app?»
-  function getEnvio() { try { return JSON.parse(ls(ENV_KEY) || "null"); } catch (e) { return null; } }
-  function setEnvio(v) { if (v) ls(ENV_KEY, JSON.stringify(v)); else try { localStorage.removeItem(ENV_KEY); } catch (e) { /* sin almacenamiento */ } }
-  function regFecha(iso) { var f = REG && REG.fechaDe(iso); return f ? ("0" + f.getDate()).slice(-2) + "/" + ("0" + (f.getMonth() + 1)).slice(-2) + "/" + f.getFullYear() : "Sin fecha"; }
-  function hoyISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function regMsg(t, sev) { var m = document.getElementById("reg-msg"); if (m) { m.textContent = t || ""; m.className = "reg-msg" + (sev ? " " + sev : ""); } }
-
-  function renderRegistro() {
-    var host = document.getElementById("reg-lista");
-    var l = getLlamadas(), np = l.filter(pendiente).length;
-    var cnt = document.getElementById("reg-count");
-    if (cnt) { cnt.textContent = np; cnt.hidden = !np; }
-    pintarConfirmacion();
-    if (!host) return;
-    if (!l.length) { host.innerHTML = '<p class="note">Aún no hay llamadas guardadas en este dispositivo. Pulsa <b>Nueva llamada</b> para registrar la primera.</p>'; return; }
-    l = l.slice().sort(function (a, b) { return (b.d.fecha || "").localeCompare(a.d.fecha || "") || b.creado - a.creado; });
-    host.innerHTML = l.map(function (x) {
-      var d = x.d, est = pendiente(x) ? '<span class="badge warn">Pendiente de enviar</span>' : '<span class="badge zero">Pendiente de confirmar</span>';
-      var linea = [d.codpac, d.tipo, d.desenlace].filter(Boolean).map(esc).join(" · ") || "Sin datos clave";
-      return '<button type="button" class="reg-card" data-reg-id="' + x.id + '"><span class="rc-top">' + (x.traslado ? '<i class="rc-amb" aria-label="Traslado">' + SVG_AMBU + "</i>" : "") + "<b>" + (d.nllamada ? "Nº " + esc(d.nllamada) : "Sin nº") + '</b><span>' + regFecha(d.fecha) + (d.horatraslado ? " · " + esc(d.horatraslado) : "") + "</span>" + est + "</span>" +
-        '<span class="rc-l">' + linea + "</span>" + (d.hospital ? '<span class="rc-s">' + esc(d.hospital) + (d.categoria ? " · " + esc(d.categoria) : "") + "</span>" : "") + "</button>";
-    }).join("");
-  }
-
-  // Formulario en la capa a pantalla completa (la misma de las perlas): «Atrás» lo cierra.
-  var RG = { id: null, d: {}, traslado: false };
-  // Borrador de la llamada nueva: se guarda a cada cambio para no perder nada si se cierra o se apaga la tablet.
-  var BORR_KEY = "ecmo_llamada_borrador";
-  function getBorrador() { try { return JSON.parse(ls(BORR_KEY) || "null"); } catch (e) { return null; } }
-  function guardarBorrador() { if (!RG.id) ls(BORR_KEY, JSON.stringify({ d: RG.d, traslado: RG.traslado })); pintarBotonTraslado(); }
-  function borrarBorrador() { try { localStorage.removeItem(BORR_KEY); } catch (e) { /* sin almacenamiento */ } pintarBotonTraslado(); }
-  function horaAhora() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-  function pintarBotonTraslado() {
-    var b = document.querySelector("[data-traslado]"), br = getBorrador();
-    if (!b) return;
-    var sigue = br && br.traslado;
-    b.classList.toggle("sigue", !!sigue);
-    b.querySelector("b").textContent = sigue ? "Continuar traslado" : "Iniciar traslado";
-    b.querySelector("small").textContent = sigue ? "Iniciado a las " + (br.d.horatraslado || "—") + " · sin guardar todavía" : "Registra la llamada y los datos del paciente, también sin conexión";
-  }
-  function campoHTML(c, v) {
-    var id = "rg-" + c.k, val = v == null ? "" : v;
-    var lab = '<label for="' + id + '">' + esc(c.t) + "</label>";
-    if (c.tipo === "lista") {
-      return '<div class="rg-f rg-w">' + lab + '<select id="' + id + '" data-k="' + c.k + '"><option value="">—</option>' +
-        REG.LISTAS[c.lista].map(function (o) { return "<option" + (o === val ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></div>";
-    }
-    if (c.tipo === "sino") {
-      return '<div class="rg-f"><span class="rg-l" id="' + id + '">' + esc(c.t) + '</span><div class="rg-sino" role="group" aria-labelledby="' + id + '">' +
-        REG.SI_NO.map(function (o) { return '<button type="button" data-sino="' + c.k + '" data-v="' + o + '" aria-pressed="' + (o === val) + '">' + o + "</button>"; }).join("") + "</div></div>";
-    }
-    if (c.largo) return '<div class="rg-f rg-w">' + lab + '<textarea id="' + id + '" data-k="' + c.k + '" rows="3">' + esc(val) + "</textarea></div>";
-    var tipo = c.tipo === "num" ? 'type="text" inputmode="decimal"' : c.tipo === "fecha" ? 'type="date"' : c.tipo === "hora" ? 'type="time"' : 'type="text"';
-    return '<div class="rg-f' + (c.tipo === "txt" ? " rg-w" : "") + '">' + lab + "<input " + tipo + ' id="' + id + '" data-k="' + c.k + '" value="' + esc(val) + '"' +
-      (c.ph ? ' placeholder="' + esc(c.ph) + '"' : "") + ' autocomplete="off">' + (c.ayuda ? '<span class="rg-h">' + esc(c.ayuda) + "</span>" : "") + "</div>";
-  }
-  function calcHTML() {
-    var c = REG.calculados(RG.d);
-    var t = [c.anio, c.semestre, c.grupoedad].filter(function (x) { return x !== ""; }).join(" · ");
-    return t ? "Se calculan solos: " + t : "Año, semestre y grupo de edad se calculan con la fecha y la edad.";
-  }
-  function abrirLlamada(id, traslado) {
-    var v = document.getElementById("viewer");
-    if (!v || !REG) return;
-    var x = id ? getLlamadas().filter(function (y) { return y.id === id; })[0] : null, br = !x && getBorrador();
-    RG.id = x ? x.id : null;
-    if (x) { RG.d = JSON.parse(JSON.stringify(x.d)); RG.traslado = !!x.traslado; }
-    else if (br && (!traslado || br.traslado)) { RG.d = br.d || {}; RG.traslado = !!br.traslado; }
-    else {
-      RG.traslado = !!traslado;
-      RG.d = traslado ? { fecha: hoyISO(), horatraslado: horaAhora(), llamadanum: "1", desplaz: "Sí" } : { fecha: hoyISO(), llamadanum: "1" };
-    }
-    if (!x) guardarBorrador();
-    var titulo = x ? "Editar llamada" : RG.traslado ? "Traslado en curso" : "Nueva llamada";
-    v.innerHTML = '<div class="vh"><button type="button" class="back" data-vclose aria-label="Cerrar sin guardar">' + SVG_CHEV_L + '</button><div style="flex:1 1 auto;min-width:0"><div class="k">Registro de llamadas</div><div class="t" id="viewer-t">' + titulo + "</div></div></div>" +
-      '<div class="vb rg">' + (!x ? '<p class="rg-aviso">' + (br ? "Recuperado el borrador sin guardar. " : "") + "Los datos se guardan solos mientras escribes; pulsa <b>Guardar</b> al terminar.</p>" : "") + REG.GRUPOS.map(function (g) {
-        var cs = REG.COLUMNAS.filter(function (c) { return c.grupo === g.id; });
-        return '<section class="rg-g"><h2>' + esc(g.t) + "</h2>" + (g.ayuda ? '<p class="rg-gh">' + esc(g.ayuda) + "</p>" : "") +
-          '<div class="rg-grid">' + cs.map(function (c) { return campoHTML(c, RG.d[c.k]); }).join("") + "</div>" +
-          (g.id === "id" ? '<p class="rg-calc" data-rg-calc>' + esc(calcHTML()) + "</p>" : "") + "</section>";
-      }).join("") +
-      '<div class="rg-pie"><button type="button" class="reg-btn prim" data-rg-guardar>Guardar</button>' +
-      '<button type="button" class="reg-btn peligro" data-rg-borrar>' + SVG_TRASH + (x ? "Eliminar" : "Descartar") + "</button></div></div>";
-    v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    capaAbierta("esquema", cerrarEsquema);
-    drivingSugerida();
-  }
-  // La driving pressure aparece calculada (plateau − PEEP) mientras no se escriba a mano
-  function drivingSugerida() {
-    var i = document.getElementById("rg-driving"), c = REG.calculados(RG.d);
-    if (i) i.placeholder = !RG.d.driving && c.driving !== "" ? "Calculada: " + String(c.driving).replace(".", ",") : "";
-  }
-  function guardarLlamada() {
-    var l = getLlamadas(), ahora = Date.now(), d = {};
-    Object.keys(RG.d).forEach(function (k) { var val = RG.d[k]; if (val != null && String(val).trim() !== "") d[k] = String(val).trim(); });
-    if (RG.id) l.forEach(function (x) { if (x.id === RG.id) { x.d = d; x.mod = ahora; } });
-    else l.push({ id: "L" + ahora.toString(36), creado: ahora, mod: ahora, exportado: null, d: d, traslado: RG.traslado || undefined });
-    setLlamadas(l);
-    if (!RG.id) borrarBorrador();
-    regMsg("Llamada guardada en este dispositivo.", "ok");
-    cerrarEsquema();
-    renderRegistro();
-  }
-  // Tras enviar no se borra nada: navigator.share no confirma que el archivo llegue a SharePoint.
-  function idsAConfirmar() {
-    var env = getEnvio(), ok = getLlamadas().filter(porConfirmar).map(function (x) { return x.id; });
-    return env && env.ids ? env.ids.filter(function (id) { return ok.indexOf(id) > -1; }) : ok;
-  }
-  function pintarConfirmacion() {
-    var host = document.getElementById("reg-conf");
-    if (!host) return;
-    var env = getEnvio(), total = getLlamadas().filter(porConfirmar).length, ids = idsAConfirmar();
-    if (!total) { host.hidden = true; host.innerHTML = ""; if (env) setEnvio(null); return; }
-    host.hidden = false;
-    if (env && env.preguntar && ids.length) {
-      host.className = "reg-conf preg";
-      host.innerHTML = '<p class="rcf-q">¿Lo has guardado en Entradas app?</p><p class="rcf-s">' + (env.nombre ? esc(env.nombre) + " · " : "") + ids.length + (ids.length === 1 ? " llamada" : " llamadas") +
-        ". Si respondes que sí, " + (ids.length === 1 ? "se borra" : "se borran") + ' de este dispositivo.</p>' +
-        (CONFIG.enlaceCarpeta ? '<a class="reg-btn rcf-carpeta" href="' + esc(CONFIG.enlaceCarpeta) + '" target="_blank" rel="noopener">' + SVG_CARPETA + "Abrir Entradas app</a>" : "") +
-        '<div class="rcf-b"><button type="button" class="reg-btn prim" data-conf-si>Sí, borrar del móvil</button><button type="button" class="reg-btn" data-conf-no>Todavía no</button></div>';
-    } else {
-      host.className = "reg-conf";
-      host.innerHTML = '<span class="rcf-t">' + total + (total === 1 ? " llamada pendiente" : " llamadas pendientes") + ' de confirmar</span><button type="button" class="reg-btn" data-conf-abrir>Confirmar</button>';
-    }
-  }
-
-  // Vías de envío al registro. Cada una recibe el File y devuelve una promesa con { via }.
-  // Hoy solo existe «compartir». La subida directa con Microsoft Graph será ENVIO.graph(archivo),
-  // con la misma forma, y se activa con metodoEnvio: 'graph' en config.js sin tocar lo demás.
-  var ENVIO = {
-    compartir: function (archivo) {
-      function descargar() {
-        var url = URL.createObjectURL(archivo), a = document.createElement("a");
-        a.href = url; a.download = archivo.name; document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
-        return { via: "descarga" };
-      }
-      // En el móvil o la tablet, el menú Compartir (OneDrive, SharePoint, Teams…); en el ordenador, descarga.
-      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        return navigator.share({ files: [archivo], title: "Llamadas ECMO" }).then(function () { return { via: "compartir" }; }, function (e) {
-          if (e && e.name === "AbortError") throw e;
-          return descargar();
-        });
-      }
-      return Promise.resolve(descargar());
-    }
-  };
-  function enviarRegistro(archivo) {
-    return (ENVIO[CONFIG.metodoEnvio] || ENVIO.compartir)(archivo);
-  }
-  function nombreEnvio(d) {
-    return "llamadas_ECMO_" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + "_" +
-      ("0" + d.getHours()).slice(-2) + ("0" + d.getMinutes()).slice(-2) + ".xlsx";
-  }
-  function enviarLlamadas() {
-    if (!REG || !window.ECMO_XLSX) return;
-    var todas = document.getElementById("reg-todas"), l = getLlamadas();
-    var sel = l.filter(function (x) { return (todas && todas.checked) || pendiente(x); });
-    if (!sel.length) { regMsg(l.length ? "No hay llamadas pendientes de enviar. Marca «Incluir también las pendientes de confirmar» para enviarlas de nuevo." : "Aún no hay llamadas que enviar.", "warn"); return; }
-    sel.sort(function (a, b) { return (a.d.fecha || "").localeCompare(b.d.fecha || "") || a.creado - b.creado; });
-    var bytes = window.ECMO_XLSX.libro("Registro", [REG.cabecera()].concat(sel.map(function (x) { return REG.fila(x.d); })), { tabla: "Llamadas" });
-    var nombre = nombreEnvio(new Date()), tipo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    var ids = sel.map(function (x) { return x.id; }), archivo;
-    try { archivo = new File([bytes], nombre, { type: tipo }); } catch (e) { archivo = new Blob([bytes], { type: tipo }); archivo.name = nombre; }
-    enviarRegistro(archivo).then(function (r) {
-      var ahora = Date.now(), lista = getLlamadas();
-      lista.forEach(function (x) { if (ids.indexOf(x.id) > -1) { x.exportado = ahora; if (x.mod > ahora) x.mod = ahora; } });
-      setLlamadas(lista);
-      setEnvio({ ids: ids, nombre: nombre, preguntar: true });
-      if (r && r.via === "descarga") regMsg("Archivo descargado: " + nombre + ". Súbelo a SharePoint › uci-ecmo › REGISTRO › Entradas app" + (CONFIG.enlaceCarpeta ? ": pulsa «Abrir Entradas app», luego Cargar y elige el archivo en Descargas." : "."), "warn");
-      else regMsg("Archivo compartido: " + nombre + ".", "ok");
-      renderRegistro();
-    }, function (e) {
-      regMsg(e && e.name === "AbortError" ? "Envío cancelado: las llamadas siguen pendientes de enviar." : "No se pudo enviar el archivo. Las llamadas siguen pendientes de enviar.", "warn");
-    });
-  }
-  var regHost = document.getElementById("screen-registro");
-  if (regHost) regHost.addEventListener("click", function (e) {
-    if (e.target.closest("[data-reg-nueva]")) { regMsg(""); abrirLlamada(null); return; }
-    if (e.target.closest("[data-reg-enviar]")) { enviarLlamadas(); return; }
-    if (e.target.closest("[data-conf-si]")) {
-      var bor = idsAConfirmar();
-      setLlamadas(getLlamadas().filter(function (x) { return bor.indexOf(x.id) < 0; }));
-      setEnvio(null);
-      regMsg(bor.length + (bor.length === 1 ? " llamada borrada" : " llamadas borradas") + " de este dispositivo.", "ok");
-      renderRegistro();
-      return;
-    }
-    if (e.target.closest("[data-conf-no]")) {
-      var en = getEnvio();
-      if (en) { en.preguntar = false; setEnvio(en); }
-      regMsg("Se quedan en este dispositivo como pendientes de confirmar.", "");
-      renderRegistro();
-      return;
-    }
-    if (e.target.closest("[data-conf-abrir]")) {
-      setEnvio({ ids: getLlamadas().filter(porConfirmar).map(function (x) { return x.id; }), nombre: "", preguntar: true });
-      regMsg("");
-      renderRegistro();
-      return;
-    }
-    var c = e.target.closest("[data-reg-id]");
-    if (c) { regMsg(""); abrirLlamada(c.dataset.regId); }
-  });
-  var rgV = document.getElementById("viewer");
-  if (rgV) {
-    rgV.addEventListener("input", function (e) {
-      var k = e.target.dataset && e.target.dataset.k;
-      if (!k || !rgV.querySelector(".rg")) return;
-      RG.d[k] = e.target.value;
-      if (k === "fecha" || k === "edad") { var p = rgV.querySelector("[data-rg-calc]"); if (p) p.textContent = calcHTML(); }
-      if (k === "plateau" || k === "peep" || k === "driving") drivingSugerida();
-      guardarBorrador();
-    });
-    rgV.addEventListener("change", function (e) {
-      var k = e.target.dataset && e.target.dataset.k;
-      if (k && rgV.querySelector(".rg")) { RG.d[k] = e.target.value; guardarBorrador(); }
-    });
-    rgV.addEventListener("click", function (e) {
-      if (!rgV.querySelector(".rg")) return;
-      var b = e.target.closest("[data-sino]");
-      if (b) {
-        // Tocar de nuevo la opción marcada la deja en blanco
-        var k = b.dataset.sino, on = b.getAttribute("aria-pressed") !== "true";
-        $$('[data-sino="' + k + '"]', rgV).forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", String(on));
-        RG.d[k] = on ? b.dataset.v : "";
-        guardarBorrador();
-        return;
-      }
-      if (e.target.closest("[data-rg-guardar]")) { guardarLlamada(); return; }
-      var del = e.target.closest("[data-rg-borrar]");
-      if (del) {
-        // Confirmación en el propio botón: el segundo toque elimina
-        if (del.dataset.ok !== "1") { del.dataset.ok = "1"; del.lastChild.textContent = RG.id ? "Toca otra vez para eliminar" : "Toca otra vez para descartar"; return; }
-        if (RG.id) { setLlamadas(getLlamadas().filter(function (x) { return x.id !== RG.id; })); regMsg("Llamada eliminada.", ""); }
-        else { borrarBorrador(); regMsg("Borrador descartado.", ""); }
-        cerrarEsquema();
-        renderRegistro();
-      }
-    });
-  }
-  var btnTras = document.querySelector("[data-traslado]");
-  if (btnTras) {
-    btnTras.querySelector(".ico").innerHTML = SVG_AMBU;
-    btnTras.addEventListener("click", function () { go("registro"); regMsg(""); abrirLlamada(null, true); });
-  }
-  pintarBotonTraslado();
-  renderRegistro();
 
   // ---------- Supervivencia ELSO / scores ----------
   var ELSO = [
@@ -2157,7 +1891,7 @@
 
   // ---- buscador ----
   var SCREEN_T = { vv: "ECMO VV", va: "ECMO VA", anticoag: "Anticoagulación", complicaciones: "Complicaciones", escalas: "Escalas",
-    checklists: "Checklists", perlas: "Perlas", datos: "Supervivencia", fuentes: "Fuentes", calc: "Calculadoras", ronda: "Ronda diaria", registro: "Registro de llamadas" };
+    checklists: "Checklists", perlas: "Perlas", datos: "Supervivencia", fuentes: "Fuentes", calc: "Calculadoras", ronda: "Ronda diaria" };
   var SCREEN_IC = { vv: ".tile.vv", va: ".tile.va", anticoag: ".tile.neutral", complicaciones: ".tile.warn", escalas: '.tile[data-go="escalas"]',
     checklists: '.tile[data-go="checklists"]', perlas: '.tile[data-go="perlas"]', calc: '.tile[data-go="calc"]', ronda: ".hero" };
   var SCREEN_CLS = { vv: "vv", va: "va", complicaciones: "comp" };
@@ -2790,52 +2524,11 @@
   });
 
   // ---- supervivencia ----
-  // Cifras agregadas del registro de llamadas del programa (solo recuentos,
-  // medianas y tasas; ninguna fila de paciente). Actualizar a mano en cada corte.
-  var PROGRAMA = {
-    corte: "02/10/2026",
-    activaciones: 89,
-    porAnio: [["2024", 18], ["2025", 35], ["2026", 36, true]],
-    canulados: 47,
-    tipos: [["VV", 47], ["VA", 29], ["DAC (donación)", 10], ["VAV híbrida", 3]],
-    superv: { fav: 30, n: 37, ic: [65.8, 90.5] },
-    supervTipo: [["VV", 22, 26, [66.5, 93.9]], ["VA", 8, 11, [43.4, 90.3]]],
-    diasEcmo: { med: 8, p25: 2, p75: 18 },
-    salidas: 57
-  };
-  function renderPrograma() {
-    var host = document.getElementById("prog-host");
-    if (!host) return;
-    var P = PROGRAMA, pct = Math.round(P.superv.fav / P.superv.n * 100);
-    var maxA = Math.max.apply(null, P.porAnio.map(function (a) { return a[1]; }));
-    var maxT = P.tipos[0][1];
-    var TCOL = ["var(--accent)", "var(--va)", "var(--c-cir)", "var(--tools)"];
-    host.innerHTML = '<div><h3 class="ch">Programa ECMO CHUB</h3><p class="cap" style="margin:2px 0 0">Registro de llamadas del equipo · corte ' + P.corte + '</p></div>' +
-      '<div class="kpis">' +
-      '<div class="kpi"><span class="k">Activaciones</span><span class="v">' + P.activaciones + '</span><span class="s">' + P.salidas + ' con salida del equipo</span></div>' +
-      '<div class="kpi"><span class="k">Canulaciones</span><span class="v">' + P.canulados + '</span><span class="s">' + Math.round(P.canulados / P.activaciones * 100) + ' % de las activaciones</span></div>' +
-      '<div class="kpi"><span class="k">Supervivencia en UCI</span><span class="v">' + pct + ' %</span><span class="s">' + P.superv.fav + ' de ' + P.superv.n + ' · IC95 ' + Math.round(P.superv.ic[0]) + '–' + Math.round(P.superv.ic[1]) + '</span></div>' +
-      '<div class="kpi"><span class="k">Días de ECMO</span><span class="v">' + P.diasEcmo.med + '</span><span class="s">mediana · RIC ' + P.diasEcmo.p25 + '–' + P.diasEcmo.p75 + '</span></div></div>' +
-      '<div class="sv-sub">Activaciones por año</div><div class="yr">' + P.porAnio.map(function (a) {
-        return '<div class="c' + (a[2] ? " parcial" : "") + '"><span class="n">' + a[1] + '</span><span class="b" style="height:' + Math.max(4, a[1] / maxA * 80) + 'px"></span><span class="a">' + a[0] + (a[2] ? " *" : "") + '</span></div>';
-      }).join("") + '</div>' +
-      '<div class="sv-sub">Activaciones por tipo de soporte</div>' + P.tipos.map(function (t, i) {
-        return '<div class="br"><div class="h"><i style="background:' + TCOL[i] + '"></i>' + t[0] + '<b>' + t[1] + '</b></div><div class="tr"><span style="width:' + (t[1] / maxT * 100) + '%;background:' + TCOL[i] + '"></span></div></div>';
-      }).join("") +
-      '<div class="sv-sub">Supervivencia en UCI por modalidad</div>' + P.supervTipo.map(function (t, i) {
-        var p = Math.round(t[1] / t[2] * 100), c = TCOL[i];
-        return '<div class="br"><div class="h"><i style="background:' + c + '"></i>' + t[0] + ' <span style="color:var(--ink-3);font-size:12.5px">' + t[1] + ' de ' + t[2] + '</span><b>' + p + ' %</b></div>' +
-          '<div class="ci"><span class="rg" style="left:' + t[3][0] + '%;width:' + (t[3][1] - t[3][0]) + '%;background:' + c + '"></span><span class="pt" style="left:' + p + '%;background:' + c + '"></span></div>' +
-          '<div class="n">IC95 ' + Math.round(t[3][0]) + '–' + Math.round(t[3][1]) + ' %</div></div>';
-      }).join("") +
-      '<p class="cap">* 2026 hasta el ' + P.corte + '. Supervivencia al alta de UCI de los canulados para soporte con desenlace conocido. Con series cortas los intervalos son anchos, y no es comparable sin más con ELSO: depende de a quién se canula.</p>';
-  }
   var MOD_COL = ["var(--accent)", "var(--va)", "var(--tools)"];
   var elsoG = 0, scoreS = 0;
   function renderSurv() {
     var g = ELSO[elsoG], host = document.getElementById("elso-host");
     if (!host) return;
-    renderPrograma();
     document.getElementById("elso-cap").textContent = g.title + " · " + g.cap.replace("Registro ELSO, ", "");
     host.innerHTML = g.rows.map(function (r, i) {
       return '<div class="br"><div class="h"><i style="background:' + MOD_COL[i] + '"></i>' + r.label + '<b>' + r.value + ' %</b></div>' +
