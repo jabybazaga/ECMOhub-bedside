@@ -34,6 +34,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **Calculadoras** · Recirculación | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula |
 | **Calculadoras** · Heparina según protocolo (bolo, perfusión en UI/kg/h, bivalirudina) | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula (dosis según la pauta del protocolo) |
 | **Calculadoras** · RESP y SAVE | `index.html` (`#screen-calc`), `app.js` | Otras publicaciones (Schmidt) | Calcula |
+| **¿Cumple indicaciones mi paciente?** (diseño nuevo) · VV: los mismos criterios de «Qué criterio cumple»; VA y ECPR: criterios, exclusiones y contraindicaciones del protocolo | `nuevo.js`, `reglas.js` (`indicacionVA`, `indicacionECPR`), `app.js` (`calcCriterios`) | CHUB y SCAI; lógica propia | Calcula (dice qué criterio cumple; no indica la ECMO) |
 | **ECMO VV** · Indicaciones, contraindicaciones, configuración, ventilación de reposo, hipoxemia refractaria, recirculación, destete | `index.html` (`#screen-vv`) | CHUB y ELSO | Informa |
 | **ECMO VA** · Shock refractario, indicaciones, contraindicaciones, canulación, distensión del VI, Arlequín (con escalado), ECPR, destete | `index.html` (`#screen-va`) | CHUB, ELSO y SCAI | Informa; el escalado del Arlequín **recomienda** |
 | **Anticoagulación** · Pauta de heparina, ajuste de la perfusión, situaciones especiales, bivalirudina, umbrales de hemoderivados | `index.html` (`#screen-anticoag`) | CHUB y ELSO | Informa (pautas del protocolo) |

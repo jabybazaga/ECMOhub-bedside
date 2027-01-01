@@ -8,7 +8,7 @@
 <title>ECMO a pie de cama</title>
 <meta name="description" content="Consulta rápida a pie de cama del protocolo de ECMO del CHUB: ronda diaria, calculadoras y referencia VV/VA.">
 
-<link rel="manifest" href="manifest.json?v=50">
+<link rel="manifest" href="manifest.json?v=51">
 <link rel="apple-touch-icon" href="ecmo-chub-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="ecmo-chub-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,6 +19,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
+<!-- Diseño nuevo: la hoja solo se aplica si está elegido (Ajustes → Diseño, o index.html?diseno=nuevo). -->
+<link rel="stylesheet" href="nuevo.css" id="css-nuevo" media="not all">
+<script>
+(function () {
+  var d = (/[?&]diseno=(nuevo|clasico)\b/.exec(location.search) || [])[1];
+  if (!d) { try { d = (JSON.parse(localStorage.getItem("ecmo_ajustes") || "{}") || {}).diseno; } catch (e) { d = ""; } }
+  if (d !== "nuevo") return;
+  document.documentElement.setAttribute("data-diseno", "nuevo");
+  document.getElementById("css-nuevo").media = "all";
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -118,8 +129,9 @@
         </button>
       </div>
 
+      <button type="button" class="linkcard din" data-diseno-ir="nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 9h12M10 18h4"/></svg><span>Probar el diseño nuevo</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       <div class="disclaimer"><b>No sustituye al protocolo.</b> Consulta rápida a pie de cama; ante cualquier duda, el documento original.</div>
-      <button type="button" class="acerca-link" data-go="acerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span><b>Acerca de</b><small>Versión 50 · © 2026 Luis Javier Pérez Bazaga</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button type="button" class="acerca-link" data-go="acerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span><b>Acerca de</b><small>Versión 51 · © 2026 Luis Javier Pérez Bazaga</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <nav class="tabbar"><button class="tab" data-go="inicio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></i><span>Inicio</span></button><button class="tab" data-go="ronda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></i><span>Ronda</span></button><button class="tab" data-go="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12.5 11h2M8 15h2M12.5 15h2"/></svg></i><span>Calculadoras</span></button><button class="tab tab-em" data-go="complicaciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></i><span>Emergencias</span></button></nav>
   </section>
@@ -837,7 +849,7 @@
     <div class="content">
       <div class="acerca-id">
         <img src="logo.jpg" alt="" width="64" height="64">
-        <div><b>ECMO HUB bedside</b><span>Versión 50</span></div>
+        <div><b>ECMO HUB bedside</b><span>Versión 51</span></div>
       </div>
       <p class="acerca-copy">© 2026 Luis Javier Pérez Bazaga. Todos los derechos reservados.</p>
       <p class="acerca-p">Desarrollada en el Servicio de Medicina Intensiva del Hospital Universitario de Badajoz (grupo de ECMO móvil).</p>
@@ -899,6 +911,9 @@
     <div class="content">
       <div class="grp">Apariencia</div>
       <div class="sbox pad">
+        <div class="sfield"><span class="sl">Diseño</span>
+          <div class="segc" data-set="diseno"><button data-v="clasico">Clásico</button><button data-v="nuevo">Nuevo</button></div>
+          <span class="shint">El contenido y los cálculos son los mismos. La app se recarga al cambiar.</span></div>
         <div class="sfield"><span class="sl">Tema</span>
           <div class="segc" data-set="tema"><button data-v="auto">Auto</button><button data-v="claro">Claro</button><button data-v="oscuro">Oscuro</button><button data-v="noche">Noche</button></div>
           <span class="shint">Noche: fondo negro, brillo bajo y sin blancos puros, para no deslumbrar en el box.</span></div>
@@ -925,9 +940,12 @@
         <label class="srow"><span class="sd">Firma</span><input type="text" class="sinput" data-set="firma" placeholder="Tu nombre" maxlength="40"></label>
         <label class="srow"><span class="sd">Boxes de la unidad</span><input type="number" class="sinput num" data-set="boxes" min="1" max="40" inputmode="numeric"></label>
       </div>
-      <p class="about">ECMO a pie de cama · versión 50 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
+      <p class="about">ECMO a pie de cama · versión 51 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
     </div>
   </section>
+
+  <!-- ============ ¿CUMPLE INDICACIONES? (diseño nuevo; la rellena nuevo.js) ============ -->
+  <section id="screen-indicaciones" class="screen"></section>
 
 </div>
 
@@ -955,5 +973,6 @@
 <script src="reglas.js"></script>
 <script src="perlas-interactivas.js"></script>
 <script src="app.js"></script>
+<script src="nuevo.js"></script>
 </body>
 </html>

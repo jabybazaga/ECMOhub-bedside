@@ -2,7 +2,7 @@
 // Service worker de la app "ECMO a pie de cama".
 // Sube la versión de CACHE_NAME cada vez que cambies los ficheros
 // para que el móvil descargue la versión nueva.
-const CACHE_NAME = "ecmo-pie-de-cama-v50";
+const CACHE_NAME = "ecmo-pie-de-cama-v51";
 const ASSETS = [
   "./",
   "index.html",
@@ -10,6 +10,10 @@ const ASSETS = [
   "reglas.js",
   "perlas-interactivas.js",
   "app.js",
+  "nuevo.css",
+  "nuevo.js",
+  "fuentes/red-hat-display.woff2",
+  "fuentes/red-hat-text.woff2",
   "manifest.json",
   "logo.jpg",
   "ecmo-chub-192.png",
@@ -20,6 +24,18 @@ const ASSETS = [
   "img/vv-femoro-yugular.svg",
   "img/va-femoro-femoral.svg",
   "img/va-femoro-axilar.svg",
+  "img/nuevo/portada.webp",
+  "img/nuevo/colibri.webp",
+  "img/nuevo/vacio.webp",
+  "img/nuevo/portada-ancha.webp",
+  "img/nuevo/colibri-ancha.webp",
+  "img/nuevo/vv.webp",
+  "img/nuevo/va.webp",
+  "img/nuevo/ronda.webp",
+  "img/nuevo/mando.webp",
+  "img/nuevo/asa.webp",
+  "img/nuevo/bomba.webp",
+  "img/nuevo/oxi.webp",
   "perlas/perlas.json",
   "perlas/hemofiltro.svg",
   "perlas/respirador.svg",

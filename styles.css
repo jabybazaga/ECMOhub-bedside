@@ -1373,3 +1373,5 @@ html[data-theme="noche"] .folio{filter:brightness(.82)}
 .aviso-ini p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
 .aviso-ini .ai-btn{width:100%;min-height:48px;margin-top:4px;padding:0 18px;border:0;border-radius:12px;background:#1E6B47;color:#fff;font:700 15px var(--cond);cursor:pointer}
 .aviso-ini small{font-size:12px;color:var(--ink-3);text-align:center}
+/* acceso al diseño nuevo, en Inicio */
+.linkcard.din{width:100%;border:0;text-align:left;font-family:inherit;min-height:48px;margin:18px 0 0;cursor:pointer}

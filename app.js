@@ -12,7 +12,7 @@
 
   // ---------- ajustes (se guardan en este móvil) ----------
   var SET_KEY = "ecmo_ajustes";
-  var DEF_SET = { tema: "auto", letra: 0, densidad: "compacta", modo: "vv", recordar: true, rangos: true, vibrar: false, fuentes: "todas", gases: "mmhg", firma: "", boxes: 30, favs: [] };
+  var DEF_SET = { tema: "auto", letra: 0, densidad: "compacta", modo: "vv", recordar: true, rangos: true, vibrar: false, fuentes: "todas", gases: "mmhg", firma: "", boxes: 30, favs: [], diseno: "clasico" };
   var S = (function () {
     var o = {};
     try { o = JSON.parse(ls(SET_KEY) || "{}") || {}; } catch (e) { o = {}; }
@@ -23,6 +23,12 @@
     return r;
   })();
   function saveS() { ls(SET_KEY, JSON.stringify(S)); }
+  // Diseño: «clasico» o «nuevo». También se elige con un enlace: index.html?diseno=nuevo
+  var qDiseno = (/[?&]diseno=(nuevo|clasico)\b/.exec(location.search) || [])[1];
+  if (qDiseno) { S.diseno = qDiseno; saveS(); }
+  if (S.diseno !== "nuevo") S.diseno = "clasico";
+  var NUEVO = S.diseno === "nuevo";
+  function avisa(n, detalle) { document.dispatchEvent(new CustomEvent("ecmo:" + n, { detail: detalle })); }
   var mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function applyAjustes() {
     var root = document.documentElement;
@@ -33,6 +39,8 @@
     root.setAttribute("data-letra", String(S.letra));
     root.setAttribute("data-densidad", S.densidad);
     root.setAttribute("data-fuentes", S.fuentes);
+    root.setAttribute("data-diseno", S.diseno);
+    avisa("ajustes", t);
   }
   applyAjustes();
   if (mqDark) {
@@ -43,7 +51,7 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // ---------- navegación entre pantallas ----------
-  var screenNames = ["inicio", "ronda", "calc", "vv", "va", "anticoag", "complicaciones", "escalas", "checklists", "perlas", "datos", "fuentes", "informes", "acerca", "buscar", "ajustes"];
+  var screenNames = ["inicio", "ronda", "calc", "vv", "va", "anticoag", "complicaciones", "escalas", "checklists", "perlas", "datos", "fuentes", "informes", "acerca", "buscar", "ajustes", "indicaciones"];
   var screens = {};
   screenNames.forEach(function (n) { screens[n] = document.getElementById("screen-" + n); });
 
@@ -54,9 +62,9 @@
   var HIST = { d: 0, skip: 0, pop: false };
   var CAPAS = [];
   var actual = "inicio";
-  try { history.replaceState({ s: "inicio", d: 0 }, ""); } catch (e) { /* sin historial */ }
+  try { history.replaceState({ s: "inicio", d: 0 }, "", qDiseno ? location.pathname : undefined); } catch (e) { /* sin historial */ }
   // Foco: al abrir una capa se lleva dentro y no sale con el tabulador; al cerrarla vuelve a donde estaba.
-  var CAPA_EL = { hoja: "sheet", esquema: "viewer", crisis: "crisis" };
+  var CAPA_EL = { hoja: "sheet", esquema: "viewer", crisis: "crisis", menu: "n-menu" };
   var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
   function capaEl(n) { return CAPA_EL[n] ? document.getElementById(CAPA_EL[n]) : null; }
   document.addEventListener("keydown", function (e) {
@@ -130,11 +138,13 @@
     if (name === "datos") renderSurv();
     if (name === "perlas") cargarPerlas();
     if (name === "ajustes") { syncAjustes(); renderFavs(); }
+    avisa("pantalla", name);
   }
 
   document.querySelectorAll("[data-go]").forEach(function (el) {
     el.addEventListener("click", function (e) {
       e.preventDefault();
+      if (NUEVO && el.dataset.calcTab === "criterios") { go("indicaciones"); avisa("indicacion", "vv"); return; }
       go(el.dataset.go);
       if (el.dataset.calcTab) selectCalcTab(el.dataset.calcTab);
     });
@@ -337,8 +347,7 @@
     if (!st) return;
     document.querySelectorAll('[data-val="' + key + '"]').forEach(function (out) { out.textContent = fmtDisplay(key); });
     document.querySelectorAll('[data-unit="' + key + '"]').forEach(function (u) { u.textContent = unitOf(key); });
-    var t = document.querySelector('.vt[data-edit="' + key + '"]');
-    if (t) t.classList.toggle("empty", st.v === null || st.v === undefined);
+    $$('.vt[data-edit="' + key + '"]').forEach(function (t) { t.classList.toggle("empty", st.v === null || st.v === undefined); });
   }
 
   function aplicarPaso(btn) {
@@ -577,7 +586,7 @@
   function calcCriterios() {
     var pao2 = kv("k-pao2"), fio2 = kv("k-fio2"), ph = kv("k-ph"), paco2 = kv("k-paco2"), fr = kv("k-fr");
     var peep = kv("k-peep"), pplat = kv("k-pplat"), pmedia = kv("k-pmedia"), comp = kv("k-comp");
-    var rx = Number(document.getElementById("k-rx").value), edad = kv("k-edad"), vm = kv("k-vm");
+    var rxv = document.getElementById("k-rx").value, rx = rxv === "" ? NaN : Number(rxv), edad = kv("k-edad"), vm = kv("k-vm");
     var dur = document.getElementById("k-dur").value, sitio = document.getElementById("k-sitio").value;
     var inest = kInest ? kInest.checked : false;
 
@@ -585,7 +594,7 @@
     var io = (isFinite(pao2) && isFinite(fio2) && isFinite(pmedia) && pao2 > 0) ? (fio2 * pmedia) / pao2 : NaN;
 
     var mp = [];
-    mp.push(rx);
+    if (isFinite(rx)) mp.push(rx);
     if (isFinite(pf)) mp.push(pf >= 300 ? 0 : pf >= 225 ? 1 : pf >= 175 ? 2 : pf >= 101 ? 3 : 4);
     if (isFinite(peep)) mp.push(peep < 5 ? 0 : peep <= 8 ? 1 : peep <= 11 ? 2 : peep <= 14 ? 3 : 4);
     if (isFinite(comp)) mp.push(comp > 80 ? 0 : comp >= 60 ? 1 : comp >= 40 ? 2 : comp >= 20 ? 3 : 4);
@@ -607,6 +616,8 @@
 
     var durGt3 = (dur === "3a6" || dur === "gt6"), durGt6 = (dur === "gt6");
     function c(txt, estado) { return { t: txt, e: estado }; }
+    // Criterio que además depende de una elección (tiempo o lugar): sin elegir, queda sin dato.
+    function y(num, elegido, ok) { return !num ? false : elegido === "" ? null : ok; }
     var grupos = [];
 
     var e1 = (isFinite(pf) && isFinite(fio2)) ? (pf < 80 && fio2 > 90) : null;
@@ -627,8 +638,8 @@
       l: [c("Murray ≥ 3,0", s1), c("pH &lt; 7,20 pese a tratamiento óptimo", s2), c("Murray ≥ 2,5 (considerar)", s3)] });
 
     var m1 = isFinite(io) ? (io > 30) : null;
-    var m2b = (isFinite(pf) && isFinite(peep)) ? (pf < 70 && peep >= 15 && sitio === "centro") : null;
-    var m3 = (isFinite(pf) && isFinite(peep)) ? (pf < 100 && peep >= 10 && sitio === "espera") : null;
+    var m2b = (isFinite(pf) && isFinite(peep)) ? y(pf < 70 && peep >= 15, sitio, sitio === "centro") : null;
+    var m3 = (isFinite(pf) && isFinite(peep)) ? y(pf < 100 && peep >= 10, sitio, sitio === "espera") : null;
     var m4 = isFinite(ph) ? (ph < 7.25) : null;
     var m5 = inest;
     var ecmonet = (m1 || m2b || m3 || m4 || m5);
@@ -640,9 +651,9 @@
         c("pH &lt; 7,25 durante al menos 2 h", m4),
         c("Inestabilidad hemodinámica", m5)] });
 
-    var o1 = (isFinite(pf) && isFinite(fio2)) ? (pf < 50 && fio2 > 80 && durGt3) : null;
-    var o2 = (isFinite(pf) && isFinite(fio2)) ? (pf < 80 && fio2 > 80 && durGt6) : null;
-    var o3 = (isFinite(ph) && isFinite(fr) && isFinite(pplat)) ? (ph < 7.25 && durGt6 && fr >= 35 && pplat < 32) : null;
+    var o1 = (isFinite(pf) && isFinite(fio2)) ? y(pf < 50 && fio2 > 80, dur, durGt3) : null;
+    var o2 = (isFinite(pf) && isFinite(fio2)) ? y(pf < 80 && fio2 > 80, dur, durGt6) : null;
+    var o3 = (isFinite(ph) && isFinite(fr) && isFinite(pplat)) ? y(ph < 7.25 && fr >= 35 && pplat < 32, dur, durGt6) : null;
     var ox1 = isFinite(vm) ? (vm > 7) : null, ox2 = isFinite(edad) ? (edad < 18) : null;
     var eoEx = (ox1 === true || ox2 === true);
     var eolia = (o1 || o2 || o3);
@@ -683,6 +694,8 @@
           return '<li class="' + (it.e === true ? "on" : "off") + '"><span class="mk ' + mk + '">' + sym + '</span><span>' + it.t + '</span></li>';
         }).join("") + '</ul></div>';
     }).join("");
+    LAST_CRIT.io = io; LAST_CRIT.grupos = grupos;
+    avisa("criterios", LAST_CRIT);
   }
 
   // ---------- RESP score ----------
@@ -1256,7 +1269,8 @@
     ph: "pH", svmix: "SvO₂", hb: "Hb", plaq: "Plaq", fibri: "Fib", act: "ACT", ttpa: "TTPa", ldh: "LDH", ritmo: "Hep",
     pplat: "Pplat", peep: "PEEP", vfio2: "FiO₂", peso: "Peso", diuresis: "Diur", temp: "T" };
 
-  function tileOf(key) { return document.querySelector('.vt[data-edit="' + key + '"]'); }
+  // En el diseño nuevo los criterios tienen tesela en dos pantallas: manda la de la pantalla abierta.
+  function tileOf(key) { return document.querySelector('.screen.on .vt[data-edit="' + key + '"]') || document.querySelector('.vt[data-edit="' + key + '"]'); }
   function tileVisible(key) { var b = tileOf(key); return !!b && !b.hidden && !b.closest("[hidden]"); }
 
   // ---- ronda: estado guardado ----
@@ -1891,9 +1905,9 @@
 
   // ---- buscador ----
   var SCREEN_T = { vv: "ECMO VV", va: "ECMO VA", anticoag: "Anticoagulación", complicaciones: "Complicaciones", escalas: "Escalas",
-    checklists: "Checklists", perlas: "Perlas", datos: "Supervivencia", fuentes: "Fuentes", calc: "Calculadoras", ronda: "Ronda diaria" };
+    checklists: "Checklists", perlas: "Perlas", datos: "Supervivencia", fuentes: "Fuentes", calc: "Calculadoras", ronda: "Ronda diaria", indicaciones: "¿Cumple indicaciones?" };
   var SCREEN_IC = { vv: ".tile.vv", va: ".tile.va", anticoag: ".tile.neutral", complicaciones: ".tile.warn", escalas: '.tile[data-go="escalas"]',
-    checklists: '.tile[data-go="checklists"]', perlas: '.tile[data-go="perlas"]', calc: '.tile[data-go="calc"]', ronda: ".hero" };
+    checklists: '.tile[data-go="checklists"]', perlas: '.tile[data-go="perlas"]', calc: '.tile[data-go="calc"]', indicaciones: '.tile[data-go="calc"]', ronda: ".hero" };
   var SCREEN_CLS = { vv: "vv", va: "va", complicaciones: "comp" };
   var SYN = { harlequin: ["arlequin"], arlequin: ["harlequin"], sweep: ["barrido"], barrido: ["sweep"], antixa: ["anti-xa", "anticoagul"],
     weaning: ["destete"], destete: ["weaning"], chatter: ["cimbreo"], cimbreo: ["chatter"], lv: ["vi"], ecpr: ["rcp"], hit: ["4ts", "pf4"] };
@@ -1949,6 +1963,10 @@
       ["resp", "RESP score", "Supervivencia en ECMO respiratorio (Schmidt 2014)"],
       ["save", "SAVE score", "Supervivencia en ECMO VA (Schmidt 2015)"]].forEach(function (c) {
       IDX.push({ s: "calc", tab: c[0], p: "Calculadora", t: c[1], x: c[2] });
+    });
+    if (NUEVO) [["va", "¿Cumple indicaciones de ECMO VA?", "Shock cardiogénico refractario, SCAI, INTERMACS, índice cardiaco y contraindicaciones"],
+      ["ecpr", "¿Cumple indicaciones de ECPR?", "Parada cardiaca presenciada, RCP, ritmo, edad y exclusiones"]].forEach(function (c) {
+      IDX.push({ s: "indicaciones", ind: c[0], p: "¿Cumple indicaciones?", t: c[1], x: c[2] });
     });
     (PERLAS || []).forEach(function (pl) {
       IDX.push({ s: "perlas", perla: pl.id, p: "Perlas › " + pl.cat, t: pl.titulo, x: pl.resumen + " " + (pl.puntos || []).join(" ").replace(/<[^>]+>/g, "") });
@@ -2020,7 +2038,9 @@
   function irA(e) {
     var q = document.getElementById("q").value.trim();
     if (q) { var rec = recientes().filter(function (r) { return r !== q; }); rec.unshift(q); ls(RECIENTES_KEY, JSON.stringify(rec.slice(0, 6))); }
+    if (NUEVO && e.tab === "criterios") { go("indicaciones"); avisa("indicacion", "vv"); return; }
     go(e.s);
+    if (e.ind) { avisa("indicacion", e.ind); return; }
     if (e.tab) selectCalcTab(e.tab);
     if (e.crisis !== undefined && e.crisis > -1) { openCrisis(e.crisis); return; }
     if (e.perla) { abrirPerla(e.perla); return; }
@@ -2175,6 +2195,7 @@
       PERLAS = (d && d.perlas) || [];
       IDX = null;
       renderPerlas();
+      avisa("perlas", PERLAS);
     }).catch(function () {
       var host = document.getElementById("perlas-host");
       if (host && !PERLAS) host.innerHTML = '<p class="ref-lede">No se han podido cargar las perlas. Ábrelas una vez con conexión para tenerlas sin ella.</p>';
@@ -2461,6 +2482,7 @@
     });
   }
   function selectCalcTab(t) {
+    if (NUEVO && t === "criterios") t = "recirc"; // la indicación tiene pantalla propia en el diseño nuevo
     calcTab = t;
     $$("#calc-chips button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
     CALC_TABS.forEach(function (x) { var p = document.getElementById("pane-" + x); if (p) p.classList.toggle("on", x === t); });
@@ -2561,6 +2583,7 @@
   }
   function onAjuste(k) {
     saveS();
+    if (k === "diseno") { guardarRonda(); location.reload(); return; }
     if (k === "tema" || k === "letra" || k === "densidad" || k === "fuentes") applyAjustes();
     if (k === "gases") { Object.keys(FIELD_META).forEach(refreshStepOutputs); ronda(); calcCriterios(); }
     if (k === "boxes") buildBoxes();
@@ -2700,4 +2723,28 @@
   renderSurv();
   updateHero();
   selectCalcTab("criterios");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-diseno-ir]");
+    if (b) { S.diseno = b.dataset.disenoIr; onAjuste("diseno"); }
+  });
+
+  // Lo que usa nuevo.js (diseño nuevo). Los datos y las reglas clínicas son los mismos en los dos diseños.
+  window.ECMO = {
+    nuevo: NUEVO, ajustes: S, go: go, esc: esc, vibrar: vibrar, n0: n0, n1: n1, n2: n2,
+    actual: function () { return actual; }, modoRonda: function () { return modo; },
+    buscar: buscar, irA: irA, buscador: function (v) { go("buscar"); var q = document.getElementById("q"); if (v !== undefined) q.value = v; renderSearch(); q.focus(); },
+    capaAbierta: capaAbierta, capaCerrada: capaCerrada,
+    abrirMaleta: abrirMaleta, abrirPerla: abrirPerla, selectCalcTab: selectCalcTab,
+    maletas: function () { return CHECKLISTS.map(function (c) { return { id: c.id, t: c.title, svg: BOLSA_SVG[c.bolsa], n: clHechos(c), total: clTotal(c) }; }); },
+    perlas: function () { return PERLAS || []; },
+    criterios: function () { return LAST_CRIT; }, calcCriterios: calcCriterios, campo: function (k) { return FIELD_META[k]; },
+    vaciarCriterios: function () {
+      K_KEYS.forEach(function (k) { var st = stepState[k]; if (st.v !== null) { if (st.blankStart === undefined) st.blankStart = st.v; st.v = null; } refreshStepOutputs(k); });
+      ["k-rx", "k-dur", "k-sitio"].forEach(function (id) { var s = document.getElementById(id); s.selectedIndex = -1; syncSeg(s); });
+      kInest.checked = false; kRescate.checked = false;
+      calcCriterios();
+    },
+    refrescar: function () { Object.keys(FIELD_META).forEach(refreshStepOutputs); }
+  };
+  avisa("listo");
 })();
