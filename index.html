@@ -8,7 +8,7 @@
 <title>ECMO a pie de cama</title>
 <meta name="description" content="Consulta rápida a pie de cama del protocolo de ECMO del CHUB: ronda diaria, calculadoras y referencia VV/VA.">
 
-<link rel="manifest" href="manifest.json?v=48">
+<link rel="manifest" href="manifest.json?v=49">
 <link rel="apple-touch-icon" href="ecmo-chub-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="ecmo-chub-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,7 +55,6 @@
     <div class="content">
       <div class="grp" id="fav-grp" hidden>Favoritos</div>
       <div class="row" id="fav-host" hidden></div>
-      <button type="button" class="btn-traslado" data-traslado><span class="ico" aria-hidden="true"></span><span class="tx"><b>Iniciar traslado</b><small>Registra la llamada y los datos del paciente, también sin conexión</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       <div class="grp">A diario</div>
       <button class="hero" data-go="ronda">
         <div class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></div>
@@ -109,10 +108,6 @@
           <div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
           <div class="tt">Informes</div><span class="tcount" id="inf-count" hidden></span>
         </button>
-        <button class="tile reg" data-go="registro">
-          <div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11M15 9v11"/></svg></div>
-          <div class="tt">Registro de llamadas</div><span class="tcount" id="reg-count" hidden></span>
-        </button>
         <button class="tile sup" data-go="datos">
           <div class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
           <div class="tt">Supervivencia</div>
@@ -124,7 +119,7 @@
       </div>
 
       <div class="disclaimer"><b>No sustituye al protocolo.</b> Consulta rápida a pie de cama; ante cualquier duda, el documento original.</div>
-      <button type="button" class="acerca-link" data-go="acerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span><b>Acerca de</b><small>Versión 48 · © 2026 Luis Javier Pérez Bazaga</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button type="button" class="acerca-link" data-go="acerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span><b>Acerca de</b><small>Versión 49 · © 2026 Luis Javier Pérez Bazaga</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <nav class="tabbar"><button class="tab" data-go="inicio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></i><span>Inicio</span></button><button class="tab" data-go="ronda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></i><span>Ronda</span></button><button class="tab" data-go="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12.5 11h2M8 15h2M12.5 15h2"/></svg></i><span>Calculadoras</span></button><button class="tab tab-em" data-go="complicaciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></i><span>Emergencias</span></button></nav>
   </section>
@@ -784,9 +779,8 @@
   <section id="screen-datos" class="screen">
     <div class="appbar plain"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h1 class="title">Supervivencia</h1></div></div>
     <div class="content">
-      <p class="ref-lede">Primero los resultados de nuestro programa; después el registro ELSO y los scores. Orientan la conversación, no son un pronóstico individual.</p>
+      <p class="ref-lede">Registro ELSO y scores de riesgo. Orientan la conversación, no son un pronóstico individual.</p>
 
-      <div class="card sv-card prog" id="prog-host"></div>
       <div class="card sv-card"><h3 class="ch">Registro ELSO · al alta</h3><p class="cap" id="elso-cap"></p><div class="segc" id="elso-seg" role="tablist"><button class="on" data-g="0">Adulto</button><button data-g="1">Pediátrico</button><button data-g="2">Neonatal</button></div><div id="elso-host"></div></div>
       <div class="card sv-card"><div class="chrow"><h3 class="ch">Por clase de riesgo</h3><div class="segc mini" id="score-seg"><button class="on" data-s="0">RESP</button><button data-s="1">SAVE</button></div></div><div id="score-host"></div><p class="cap" id="score-cap"></p></div>
     </div>
@@ -808,31 +802,13 @@
     <nav class="tabbar"><button class="tab" data-go="inicio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></i><span>Inicio</span></button><button class="tab" data-go="ronda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></i><span>Ronda</span></button><button class="tab" data-go="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12.5 11h2M8 15h2M12.5 15h2"/></svg></i><span>Calculadoras</span></button><button class="tab tab-em" data-go="complicaciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></i><span>Emergencias</span></button></nav>
   </section>
 
-  <!-- ============ REGISTRO DE LLAMADAS ============ -->
-  <section id="screen-registro" class="screen">
-    <div class="appbar plain"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h1 class="title">Registro de llamadas</h1></div></div>
-    <div class="content">
-      <p class="ref-lede">Una fila por llamada, con las mismas columnas y listas que la hoja «Registro» del Excel de la unidad. Se guarda en este dispositivo y funciona sin conexión. <b>Sin nombre:</b> indica si el paciente es nuevo o ya está en el registro (con su código P-000). El Nº de llamada, los códigos nuevos y el episodio los pone el registro al volcarla.</p>
-      <div class="reg-acc">
-        <button type="button" class="reg-btn prim" data-reg-nueva><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva llamada</button>
-        <button type="button" class="reg-btn" data-reg-enviar><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>Enviar al registro</button>
-      </div>
-      <label class="chk reg-todas"><input type="checkbox" id="reg-todas"><span>Incluir también las pendientes de confirmar</span></label>
-      <p class="reg-msg" id="reg-msg" aria-live="polite"></p>
-      <div class="reg-conf" id="reg-conf" aria-live="polite" hidden></div>
-      <div id="reg-lista"></div>
-      <div class="note reg-ayuda"><b>Volcado automático:</b> al pulsar <b>Enviar al registro</b> se abre el menú Compartir (iPhone, iPad); elige OneDrive o SharePoint y guarda el archivo en <b>SharePoint › uci-ecmo › REGISTRO › Entradas app</b>. En Android y en el ordenador el archivo se descarga: pulsa <b>Abrir Entradas app</b>, luego <b>Cargar</b> y elige el archivo en Descargas. Un flujo de Power Automate añade las filas al registro. Cuando confirmes que está guardado, las llamadas se borran de este dispositivo.<br><b>Sin nombre:</b> el archivo no lleva la columna «Paciente»; se rellena después en el Excel del servicio.</div>
-    </div>
-    <nav class="tabbar"><button class="tab" data-go="inicio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></i><span>Inicio</span></button><button class="tab" data-go="ronda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></i><span>Ronda</span></button><button class="tab" data-go="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12.5 11h2M8 15h2M12.5 15h2"/></svg></i><span>Calculadoras</span></button><button class="tab tab-em" data-go="complicaciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></i><span>Emergencias</span></button></nav>
-  </section>
-
   <!-- ============ ACERCA DE ============ -->
   <section id="screen-acerca" class="screen">
     <div class="appbar plain"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h1 class="title">Acerca de</h1></div></div>
     <div class="content">
       <div class="acerca-id">
         <img src="logo.jpg" alt="" width="64" height="64">
-        <div><b>ECMO HUB bedside</b><span>Versión 48</span></div>
+        <div><b>ECMO HUB bedside</b><span>Versión 49</span></div>
       </div>
       <p class="acerca-copy">© 2026 Luis Javier Pérez Bazaga. Todos los derechos reservados.</p>
       <p class="acerca-p">Desarrollada en el Servicio de Medicina Intensiva del Hospital Universitario de Badajoz (grupo de ECMO móvil).</p>
@@ -920,7 +896,7 @@
         <label class="srow"><span class="sd">Firma</span><input type="text" class="sinput" data-set="firma" placeholder="Tu nombre" maxlength="40"></label>
         <label class="srow"><span class="sd">Boxes de la unidad</span><input type="number" class="sinput num" data-set="boxes" min="1" max="40" inputmode="numeric"></label>
       </div>
-      <p class="about">ECMO a pie de cama · versión 48 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
+      <p class="about">ECMO a pie de cama · versión 49 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
     </div>
   </section>
 
@@ -939,7 +915,7 @@
     <div class="ai-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></div>
     <h2 id="aviso-ini-t">Aviso clínico</h2>
     <p id="aviso-ini-d">Herramienta de consulta y apoyo para profesionales sanitarios. No sustituye el juicio clínico ni los protocolos vigentes del centro. Verifica siempre los cálculos y las recomendaciones antes de aplicarlos a un paciente.</p>
-    <button type="button" class="reg-btn prim" data-aviso-ok>Entendido</button>
+    <button type="button" class="ai-btn" data-aviso-ok>Entendido</button>
     <small>ECMO HUB bedside · © 2026 Luis Javier Pérez Bazaga</small>
   </div>
 </div>
@@ -947,10 +923,7 @@
 <!-- modo crisis -->
 <div class="crisis" id="crisis" role="dialog" aria-modal="true" hidden></div>
 
-<script src="config.js"></script>
 <script src="reglas.js"></script>
-<script src="registro.js"></script>
-<script src="xlsx.js"></script>
 <script src="perlas-interactivas.js"></script>
 <script src="app.js"></script>
 </body>
