@@ -3,7 +3,7 @@
  * Solo arranca si está elegido. Navegación, datos y cálculos son los de app.js y reglas.js. */
 (function () {
   "use strict";
-  var E = window.ECMO, R = window.ECMO_REGLAS;
+  var E = window.ECMO, R = window.ECMO_REGLAS, DIB = window.ECMO_DIBUJOS;
   if (!E || !E.nuevo) return;
 
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -20,36 +20,22 @@
     calc: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h.1M8 16h1M12 16h1M16 16h.1"/>',
     maleta: '<rect x="3" y="8" width="18" height="12" rx="2.500"/><path d="M8.500 8V5.500A1.500 1.500 0 0 1 10 4h4a1.500 1.500 0 0 1 1.500 1.500V8M12 11.500v5M9.500 14h5"/>',
     ajustes: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500h.01"/>',
-    duda: '<path d="M9 9.200a3 3 0 1 1 4.300 2.700c-.9.500-1.300 1-1.300 2.100M12 17.500h.01"/>', alto: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>', igual: '<path d="M6 12h12"/>'
+    duda: '<path d="M9 9.200a3 3 0 1 1 4.300 2.700c-.9.500-1.300 1-1.300 2.100M12 17.500h.01"/>', alto: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>', igual: '<path d="M6 12h12"/>', sube: '<path d="M12 19V5M6 11l6-6 6 6"/>', baja: '<path d="M12 5v14M6 13l6 6 6-6"/>'
   };
   function ic(k) { return '<svg class="n-ic" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>'; }
   var LOGO = '<svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 9a7 7 0 0 1 7-7h6" fill="none" stroke="#5E9BE0" stroke-width="3.400" stroke-linecap="round"/><path d="M28 9a7 7 0 0 1-7 7h-6" fill="none" stroke="#E0504B" stroke-width="3.400" stroke-linecap="round"/><path d="M15 2v14" stroke="currentColor" stroke-width="3.400"/></svg>';
+  // VV, VA y parada: lo que falla, recortado del dibujo del circuito.
   var D = {
-    pulmon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 6v20M32 26c0 5-5 6-8 9M32 26c0 5 5 6 8 9" stroke="#DDE9F5" stroke-width="4" stroke-linecap="round"/><path d="M25 21c-9 0-18 13-18 27 0 8 3 10 8 9 7-1 12-4 12-11V25c0-2-1-4-2-4Z" fill="#8FBDEB"/><path d="M39 21c9 0 18 13 18 27 0 8-3 10-8 9-7-1-12-4-12-11V25c0-2 1-4 2-4Z" fill="#5C96D3"/></svg>',
-    corazon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M36 20V9c0-3 5-5 9-3M28 20v-9" stroke="#F6D5D2" stroke-width="5" stroke-linecap="round"/><path d="M33 23c6-9 23-7 23 8 0 14-15 21-24 28C22 52 8 46 8 31c0-14 18-18 25-8Z" fill="#E9716B"/><path d="M33 23c-4 8 2 15-3 22" stroke="#9E2622" stroke-width="3" stroke-linecap="round"/></svg>',
-    parada: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M4 36h11l6-20 9 34 6-20 4 6h20" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    pulmon: DIB.soporte("vv", { caja: "130 62 252 180", ajuste: "xMidYMid slice", mudo: 1 }),
+    corazon: DIB.soporte("va", { caja: "196 62 150 165", ajuste: "xMidYMid slice", mudo: 1 }),
+    parada: '<svg class="n-dib" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path class="ecg" pathLength="100" d="M2 36h12l6-20 9 34 6-20 4 6h23" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  var ORG = [["vv", "pulmon", "Falla el pulmón", "ECMO VV: hipoxemia o hipercapnia refractarias", "#1D4674", "Pulmón"],
-    ["va", "corazon", "Falla el corazón", "ECMO VA: shock cardiogénico refractario", "#74211F", "Corazón"],
-    ["ecpr", "parada", "Está en parada", "ECPR: RCP sin recuperar el pulso", "#333E44", "Parada"]];
-
-  // Infografías de las guías: de dónde sale la sangre y adónde vuelve. VV: de vena a vena. VA: de vena a arteria.
-  function oxi(x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-27" y="-30" width="54" height="60" rx="13" fill="#F4F7F8"/><path d="M-13-15V15M0-15V15M13-15V15" stroke="#AEBBC2" stroke-width="5" stroke-linecap="round"/></g>'; }
-  function tubo(d, c) { return '<path d="' + d + '" fill="none" stroke="#0E1A22" stroke-opacity=".28" stroke-width="17" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="12" stroke-linecap="round"/>'; }
-  function flecha(x, y, g) { return '<path transform="translate(' + x + ' ' + y + ') rotate(' + g + ')" d="M-5-7 5 0-5 7" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>'; }
-  function rot(x, y, t, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || "middle") + '" font-family="Red Hat Text" font-weight="600" font-size="14.500" fill="#fff">' + t + '</text>'; }
-  var AZ = "#5B9CE6", RO = "#F0625A";
-  var INFO = {
-    vv: '<svg viewBox="0 0 340 230" role="img" aria-label="ECMO venovenosa: la sangre sale de la vena, pasa por el oxigenador y vuelve a la vena, antes de los pulmones">' +
-      '<path d="M104 26v46M104 70c0 12-14 14-22 24M104 70c0 12 14 14 22 24" fill="none" stroke="#DDE9F5" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M84 62C52 62 24 108 24 152c0 30 10 38 28 34 26-5 42-16 42-42V78c0-9-3-16-10-16Z" fill="#A9CDF0"/><path d="M124 62c32 0 60 46 60 90 0 30-10 38-28 34-26-5-42-16-42-42V78c0-9 3-16 10-16Z" fill="#7FB2E4"/>' +
-      '<path d="M104 88V206" stroke="#2F6FB8" stroke-width="20" stroke-linecap="round"/>' +
-      tubo("M104 198C150 222 262 222 276 158", AZ) + tubo("M276 92C270 24 170 8 104 96", RO) + oxi(276, 125) + flecha(196, 214, -4) + flecha(196, 39, 196) + rot(222, 226, "Sale de la vena", "start") + rot(214, 24, "Vuelve a la vena", "start") + '</svg>',
-    va: '<svg viewBox="0 0 340 230" role="img" aria-label="ECMO venoarterial: la sangre sale de la vena, pasa por el oxigenador y vuelve a la arteria">' +
-      '<path d="M62 30V196" stroke="#2F6FB8" stroke-width="20" stroke-linecap="round"/><path d="M104 92V58c0-34 52-34 52 0v20" fill="none" stroke="#F0625A" stroke-width="20" stroke-linecap="round"/><path d="M156 74V196" stroke="#F0625A" stroke-width="20" stroke-linecap="round"/>' +
-      '<path d="M98 88c20-26 66-20 66 24 0 40-40 60-66 82C72 176 44 156 44 120c0-44 38-52 54-32Z" fill="#E9716B"/><path d="M98 88c-10 24 6 44-8 70" fill="none" stroke="#9E2622" stroke-width="6" stroke-linecap="round"/>' +
-      tubo("M62 192C90 226 262 226 276 158", AZ) + tubo("M276 92C272 60 222 60 214 110 208 150 196 186 158 186", RO) + oxi(276, 125) + flecha(176, 217, 0) + flecha(212, 124, 104) + rot(206, 228, "Sale de la vena", "start") + rot(200, 44, "Vuelve a la arteria", "start") + '</svg>'
-  };
+  var ORG = [["vv", "pulmon", "ECMO VV", "Hipoxemia o hipercapnia refractarias"],
+    ["va", "corazon", "ECMO VA", "Shock cardiogénico refractario"],
+    ["ecpr", "parada", "ECPR", "PCR refractaria"]];
+  // Por dónde sale y vuelve la sangre en el dibujo de cada guía
+  var VIA = { vv: ["Vena femoral, con la punta en la cava inferior", "Vena yugular, hasta la aurícula derecha"], va: ["Vena femoral, con la punta en la aurícula derecha", "Arteria femoral, con perfusión distal de la pierna"] };
+  function leyenda(m) { return '<dl class="n-ley"><div><dt class="az">Drenaje</dt><dd>' + VIA[m][0] + '</dd></div><div><dt class="ro">Retorno</dt><dd>' + VIA[m][1] + '</dd></div></dl>'; }
 
   // ---------- barra, accesos y menú ----------
   app.insertAdjacentHTML("beforeend",
@@ -70,7 +56,7 @@
       '<span><b>' + esc(t) + '</b>' + (d ? '<small>' + esc(d) + '</small>' : "") + '</span></button>';
   }
   var subSop = "vv", abierto = -1;
-  function dib(i) { return '<svg viewBox="0 0 64 64" style="background:' + ORG[i][4] + '">' + D[ORG[i][1]].replace(/^<svg[^>]*>|<\/svg>$/g, "") + '</svg>'; }
+  function dib(i) { return D[ORG[i][1]]; }
   function panelSoporte() {
     var vv = subSop === "vv";
     return '<div class="n-sub"><button type="button" aria-pressed="' + vv + '" data-sop="vv">ECMO VV</button><button type="button" aria-pressed="' + !vv + '" data-sop="va">ECMO VA</button></div><div class="n-pila">' +
@@ -80,7 +66,7 @@
         fila("Fémoro-femoral", "Esquema de canulación", 'data-esquema="va-femoro-femoral"', "img/va-femoro-femoral.svg", "alto") + fila("Fémoro-axilar", "Esquema de canulación", 'data-esquema="va-femoro-axilar"', "img/va-femoro-axilar.svg", "alto")) + '</div>';
   }
   function filasPerlas(n) {
-    return E.perlas().slice(0, n || 99).map(function (p) { var m = p.media || {}; return fila(p.titulo, p.resumen, 'data-perla="' + esc(p.id) + '"', m.poster || (m.tipo !== "video" && m.src) || ""); }).join("");
+    return E.perlas().slice(0, n || 99).map(function (p) { var m = p.media || {}; return fila(p.titulo, p.resumen, 'data-perla="' + esc(p.id) + '"', DIB.perla(p.id) || m.poster || (m.tipo !== "video" && m.src) || "", "dib"); }).join("");
   }
   function filasMaletas() {
     return E.maletas().map(function (m) { return fila(m.t, m.n === m.total ? "Completa" : m.n + " de " + m.total + " revisados", 'data-maleta-ir="' + m.id + '"', m.svg); }).join("");
@@ -124,13 +110,22 @@
 
   // ---------- ir a cualquier sitio ----------
   function ir(n) { if (n === E.actual()) cierraMenu(); else E.go(n); }
+  // La imagen de la tarjeta se convierte en la cabecera de la pantalla que abre.
+  function conImagen(im, n, hacer) {
+    var h = $("#screen-" + n + " .hdr");
+    if (!im || !h || !document.startViewTransition || quieto.matches) return hacer();
+    var raiz = document.documentElement;
+    raiz.classList.add("n-vt"); im.style.viewTransitionName = "portada";
+    var fin = function () { raiz.classList.remove("n-vt"); im.style.viewTransitionName = h.style.viewTransitionName = ""; };
+    document.startViewTransition(function () { im.style.viewTransitionName = ""; h.style.viewTransitionName = "portada"; hacer(); }).finished.then(fin, fin);
+  }
   function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function aSeccion(s, texto) {
     setTimeout(function () {
       var h = $$("#screen-" + s + " h3.rh, #screen-" + s + " h2.h2").filter(function (x) { return normal(x.textContent).indexOf(normal(texto)) === 0; })[0];
       if (!h) return;
       var c = h.closest(".content");
-      c.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10), behavior: "smooth" });
+      c.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - (parseFloat(getComputedStyle(c).scrollPaddingTop) || 10)), behavior: "smooth" });
     }, 90);
   }
   document.addEventListener("click", function (e) {
@@ -152,12 +147,15 @@
     if (d.ind) { MODO = d.ind; ir("indicaciones"); pintaInd(); return; }
     if (d.n) {
       if (d.n === "inicio" && E.actual() === "inicio") { cierraMenu(); ini.scrollTo({ top: 0, behavior: "smooth" }); return; }
-      ir(d.n);
-      if (d.tabIr) E.selectCalcTab(d.tabIr);
-      if (d.sec) aSeccion(d.n, d.sec);
+      var art = b.closest(".n-ficha,.n-herr");
+      conImagen(art && $(".im,.ph", art), d.n, function () {
+        ir(d.n);
+        if (d.tabIr) E.selectCalcTab(d.tabIr);
+        if (d.sec) aSeccion(d.n, d.sec);
+      });
       return;
     }
-    if (b.parentNode.classList.contains("n-ctl")) {
+    if (b.parentNode && b.parentNode.classList.contains("n-ctl")) {
       var c = document.getElementById(b.parentNode.dataset.c);
       c.scrollBy({ left: (b === b.parentNode.firstElementChild ? -1 : 1) * paso(c), behavior: "smooth" });
       return;
@@ -173,9 +171,9 @@
   function foto(n, ancha, alt) { return '<picture>' + (ancha ? '<source media="(orientation:landscape) and (min-width:700px)" srcset="' + IMG + ancha + '.webp">' : "") + '<img src="' + IMG + n + '.webp" alt="' + alt + '"></picture>'; }
   function ctl(id) { return '<div class="n-ctl" data-c="' + id + '"><button type="button" aria-label="Anterior">' + ic("izq") + '</button><span></span><button type="button" aria-label="Siguiente">' + ic("der") + '</button></div>'; }
   function ficha(t, sub, titulo, p) {
-    return '<article class="n-ficha"><div class="im" style="--oc:' + ORG[t === "vv" ? 0 : 1][4] + '">' + INFO[t] + '</div><div class="bd"><h3>' + titulo + '</h3><p>' + sub + '. ' + p + '</p><button type="button" class="n-pill b" data-n="' + t + '">Abrir la guía</button></div></article>';
+    return '<article class="n-ficha"><div class="im">' + DIB.soporte(t, { rot: 1 }) + '</div><div class="bd"><h3>' + titulo + '</h3><p>' + sub + '. ' + p + '</p>' + leyenda(t) + '<button type="button" class="n-pill b" data-n="' + t + '">Abrir la guía</button></div></article>';
   }
-  function herr(ph, t, p, b, a) { return '<article class="n-herr"><div class="ph">' + ph + '</div><div class="bd"><h3>' + t + '</h3><p>' + p + '</p><button type="button" class="n-pill b" ' + a + '>' + b + '</button></div></article>'; }
+  function herr(ph, t, p, b, a, c) { return '<article class="n-herr' + (c ? " " + c : "") + '"><div class="ph">' + ph + '</div><div class="bd"><h3>' + t + '</h3><p>' + p + '</p><button type="button" class="n-pill b" ' + a + '>' + b + '</button></div></article>'; }
   function img(n) { return '<img src="' + IMG + n + '.webp" alt="" loading="lazy">'; }
   var ESC = '<svg viewBox="0 0 200 130" aria-hidden="true">' + [["A", 26, "#8FB59C"], ["B", 44, "#D9C26B"], ["C", 62, "#E3A13F"], ["D", 80, "#C95D2E"], ["E", 100, "#BF3430"]].map(function (x, i) {
     return '<rect x="' + (16 + i * 35) + '" y="' + (114 - x[1]) + '" width="30" height="' + x[1] + '" rx="5" fill="' + x[2] + '"/><text x="' + (31 + i * 35) + '" y="108" text-anchor="middle" font-family="Red Hat Display" font-weight="700" font-size="17" fill="' + (i > 2 ? "#fff" : "#1E2325") + '">' + x[0] + '</text>'; }).join("") + '</svg>';
@@ -186,18 +184,18 @@
       '<section class="n-sl">' + foto("maletas", "maletas-ancha", "Maleta roja de UCI, maleta azul de ECMO y bolsa de canulación") + '<div class="tx"><h2>Maletas listas</h2><p>Abre cada mochila y ve tachando lo que lleva</p></div><div class="ac"><button type="button" class="n-pill w" data-n="checklists">Ver las maletas</button></div></section>' +
     '</div><div class="n-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>' +
     '<section class="n-sec" id="n-favs" hidden><h2>Tus favoritos</h2><div class="n-favs"></div></section>' +
-    '<section class="n-sec"><h2>¿Cumple indicaciones mi paciente?</h2><p>Empieza por lo que está fallando.</p><div class="n-tres">' + ORG.map(function (o) {
-      return '<button type="button" class="n-org" data-ind="' + o[0] + '" style="--oc:' + o[4] + '"><span class="il">' + D[o[1]] + '</span><span><b>' + o[2] + '</b><small>' + o[3] + '</small></span>' + ic("der") + '</button>'; }).join("") + '</div></section>' +
+    '<section class="n-sec"><h2>¿Cumple indicaciones mi paciente?</h2><p>Elige el soporte y contesta paso a paso.</p><div class="n-tres">' + ORG.map(function (o) {
+      return '<button type="button" class="n-org" data-ind="' + o[0] + '"><span class="il">' + D[o[1]] + '</span><span><b>' + o[2] + '</b><small>' + o[3] + '</small></span>' + ic("der") + '</button>'; }).join("") + '</div></section>' +
     '<section class="n-sec"><h2>Elige el soporte</h2><div class="n-sop">' +
       ficha("vv", "Soporte respiratorio", "ECMO venovenosa", "Ventilación, hipoxemia, recirculación y destete.") +
       ficha("va", "Soporte circulatorio", "ECMO venoarterial", "Distensión del VI, Arlequín, ECPR y destete.") + '</div></section>' +
     '<section class="n-osc"><h2>Herramientas</h2><div class="n-carr" id="n-c2">' +
-      herr(img("bomba"), "Anticoagulación", "Calculadora de heparina y bivalirudina, y debajo la pauta.", "Calcular y ver la pauta", 'data-n="anticoag"') +
-      herr(img("mando"), "Calculadoras", "DO₂ y VO₂, recirculación, heparina, RESP y SAVE.", "Calcular", 'data-n="calc"') +
+      herr(img("heparina"), "Anticoagulación", "Calculadora de heparina y bivalirudina, y debajo la pauta.", "Calcular y ver la pauta", 'data-n="anticoag"') +
+      herr(img("calculadora"), "Calculadoras", "DO₂ y VO₂, recirculación, heparina, RESP y SAVE.", "Calcular", 'data-n="calc"') +
       herr(img("maletas-mini"), "Maletas", "Mochilas virtuales para comprobar el material.", "Abrir las maletas", 'data-n="checklists"') +
       herr(ESC, "Escalas", "Murray, APSS, SCAI SHOCK, INTERMACS, RESP y SAVE.", "Ver escalas", 'data-n="escalas"') +
-      herr(img("asa"), "Complicaciones", "Emergencias paso a paso y vigilancia diaria.", "Ver complicaciones", 'data-n="complicaciones"') + '</div>' + ctl("n-c2") + '</section>' +
-    '<section class="n-sec"><h2>Perlas</h2><div class="n-pila" id="n-perlas"></div></section>' +
+      herr(img("aviso") + '<i class="n-luz"></i>', "Complicaciones", "Emergencias paso a paso y vigilancia diaria.", "Ver complicaciones", 'data-n="complicaciones"', "aviso") + '</div>' + ctl("n-c2") + '</section>' +
+    '<section class="n-sec n-perl"><h2>Perlas</h2><p>Un problema del circuito en un minuto.</p><div class="n-carr" id="n-c3"></div>' + ctl("n-c3") + '<button type="button" class="n-pill o" data-n="perlas" id="n-todas" hidden></button></section>' +
     '<section class="n-sec"><h2>Informes y datos</h2><div class="n-pila"><button type="button" class="n-fila" data-n="informes"><span><b>Informes</b><small>Resúmenes guardados de la ronda</small></span><i class="cu" id="n-inf" hidden style="font-style:normal"></i></button>' + fila("Supervivencia", "Registro ELSO, RESP y SAVE", 'data-n="datos"') + fila("Fuentes", "Guías y artículos citados", 'data-n="fuentes"') + '</div></section>' +
     '<footer class="n-pie"><p><b>No sustituye al protocolo.</b> Consulta rápida a pie de cama; ante cualquier duda, el documento original.</p><p>© 2026 Luis Javier Pérez Bazaga</p><button type="button" data-n="acerca">Acerca de</button><button type="button" data-n="ajustes">Ajustes</button><button type="button" data-diseno-ir="clasico">Volver al diseño clásico</button></footer>';
   $("#screen-inicio").appendChild(ini);
@@ -216,7 +214,16 @@
     $("#n-favs").hidden = !f.length;
     $(".n-favs", ini).innerHTML = f.map(function (b) { return '<button type="button" data-fav-go="' + b.dataset.favGo + '">' + (b.dataset.favGo === "checklists" ? "Maletas" : esc($(".t", b).textContent)) + '</button>'; }).join("");
   }
-  function refrescaPerlas() { $("#n-perlas").innerHTML = filasPerlas(3) + (E.perlas().length > 3 ? '<button type="button" class="n-pill o" data-n="perlas" style="margin-top:6px">Ver las ' + E.perlas().length + ' perlas</button>' : ""); }
+  function carta(p) {
+    var m = p.media || {}, d = DIB.perla(p.id), src = m.poster || (m.tipo !== "video" && m.src);
+    return '<button type="button" class="n-herr n-carta" data-perla="' + esc(p.id) + '">' + (d || (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : "")) + '<span class="tx"><small>' + esc(p.cat || "") + '</small><b>' + esc(p.titulo) + '</b></span></button>';
+  }
+  function refrescaPerlas() {
+    var l = E.perlas(), b = $("#n-todas");
+    $("#n-c3").innerHTML = l.map(carta).join("");
+    b.hidden = !l.length; b.textContent = "Ver las " + l.length + " perlas";
+    controles();
+  }
 
   function visibles(h) { return $$(".n-herr", h).filter(function (x) { return !x.hidden; }); }
   function paso(h) { var v = visibles(h); return v.length > 1 ? v[1].offsetLeft - v[0].offsetLeft : h.clientWidth; }
@@ -286,37 +293,64 @@
 
   // ---------- barra según la pantalla y el desplazamiento ----------
   var TIT = { ronda: "Ronda", calc: "Calculadoras", vv: "ECMO VV", va: "ECMO VA", anticoag: "Anticoagulación", complicaciones: "Complicaciones", escalas: "Escalas", checklists: "Maletas", perlas: "Perlas", datos: "Supervivencia", fuentes: "Fuentes", informes: "Informes", acerca: "Acerca de", buscar: "Buscar", ajustes: "Ajustes", indicaciones: "¿Cumple?" };
+  // La cabecera con foto va dentro de lo que se desplaza: sube con el dedo y la barra toma el título cuando ha pasado.
+  function enFlujo() {
+    $$(".screen,#screen-informes>.pane").forEach(function (s) {
+      var c = $$(".content", s).filter(function (x) { return x.parentNode === s; })[0], a = s.firstElementChild;
+      if (!c || !a || !a.classList.contains("appbar") || s.id === "screen-buscar" || s.id === "screen-inicio") return;
+      if (!a.classList.contains("hdr")) a.classList.add("hdr", "n-corta");
+      c.classList.add("n-flujo");
+      var v = [];
+      while (s.firstElementChild !== c) { v.push(s.firstElementChild); s.removeChild(s.firstElementChild); }
+      v.reverse().forEach(function (x) { c.insertBefore(x, c.firstChild); });
+    });
+    ["vv", "va"].forEach(function (m) {
+      var h = $("#screen-" + m + " .hdr");
+      h.classList.add("n-guia");
+      h.insertAdjacentHTML("afterbegin", '<div class="n-cub">' + DIB.soporte(m, { mudo: 1 }) + '</div>');
+      h.insertAdjacentHTML("afterend", leyenda(m));
+    });
+  }
   var plegado = false;
   function pliega(si) { plegado = si; app.classList.toggle("n-pleg", si); }
+  function desplaza(n) { var s = document.getElementById("screen-" + n); return n === "inicio" ? ini : $(".pane.on .content", s) || $(".content", s); }
   function barra() {
-    var n = E.actual(), home = n === "inicio", scr = document.getElementById("screen-" + n);
-    var hdr = $(".hdr", scr);
+    var n = E.actual(), home = n === "inicio", scr = document.getElementById("screen-" + n), c = desplaza(n);
+    var hdr = $(".hdr", scr), y = c ? c.scrollTop : 0;
+    var si = home ? y > $(".n-hero", ini).offsetHeight - 90 : y > (hdr ? hdr.offsetHeight - 96 : 30);
+    if (si !== plegado) pliega(si);
     bar.toggleAttribute("data-int", !home);
-    bar.classList.toggle("sol", home ? ini.scrollTop > $(".n-hero", ini).offsetHeight - 90 : plegado || !hdr);
-    $("#n-tit").textContent = home || !plegado ? "ECMO Hub" : n === "ronda" ? "Ronda " + E.modoRonda().toUpperCase() : TIT[n] || "ECMO Hub";
+    bar.classList.toggle("sol", si || (!home && !hdr));
+    $("#n-tit").textContent = home || !si ? "ECMO Hub" : n === "ronda" ? "Ronda " + E.modoRonda().toUpperCase() : TIT[n] || "ECMO Hub";
     var m = $('meta[name="theme-color"]'), t = document.documentElement.getAttribute("data-theme");
-    if (m) m.setAttribute("content", t === "noche" ? "#000000" : home || hdr ? "#35424A" : t === "oscuro" ? "#12181B" : "#EDEFF0");
+    if (m) m.setAttribute("content", t === "noche" ? "#000000" : (home || hdr) && !si ? "#1A262E" : t === "oscuro" ? "#12181B" : "#EDEFF0");
   }
   app.addEventListener("scroll", function (e) {
     var c = e.target;
-    if (c === ini) { barra(); return; }
-    if (!c.classList || !c.classList.contains("content") || !c.closest(".screen.on")) return;
-    // Se recoge solo si queda recorrido de sobra: así no rebota en las pantallas cortas.
-    if (!plegado && c.scrollTop > 36 && c.scrollHeight - c.clientHeight > 260) { pliega(true); barra(); }
-    else if (plegado && c.scrollTop <= 2) { pliega(false); barra(); }
+    if (c === ini || (c.classList && c.classList.contains("content") && c.closest(".screen.on"))) barra();
   }, true);
   document.addEventListener("ecmo:pantalla", function (e) {
     var n = e.detail;
     document.documentElement.classList.remove("n-splash");
     menu.hidden = true; cartel.hidden = true;
     ponHep(n);
-    pliega(false); barra();
+    barra(); mueveDibujos();
     $$(".screen").forEach(function (s) { s.inert = s.id !== "screen-" + n; });
     $$("button", dock).forEach(function (b) { var on = b.dataset.n === n; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     if (n === "inicio") { refrescaInicio(); controles(); }
     if (n === "indicaciones") pintaInd();
   });
   document.addEventListener("ecmo:ajustes", barra);
+  // En la pantalla de Perlas, la misma carta en galería (la lista y los filtros son de app.js).
+  function galeria() {
+    var h = $("#perlas-host"), l = $(".plist", h);
+    if (!l) return;
+    var ids = $$("[data-perla]", l).map(function (b) { return b.dataset.perla; });
+    l.className = "n-gal";
+    l.innerHTML = E.perlas().filter(function (p) { return ids.indexOf(p.id) > -1; }).map(carta).join("");
+  }
+  new MutationObserver(galeria).observe($("#perlas-host"), { childList: true });
+  galeria();
   document.addEventListener("ecmo:perlas", function () { refrescaPerlas(); if (!menu.hidden && !q.value) pintaMenu(); });
   document.addEventListener("click", function (e) { if (e.target.closest("[data-fav],[data-fav-del]")) setTimeout(refrescaFavs, 0); });
   // con el teclado del móvil abierto, los accesos de abajo estorban
@@ -336,7 +370,7 @@
   var cuenta = function (o) { return Object.keys(o).filter(function (k) { return o[k]; }).length; };
   var scr = document.getElementById("screen-indicaciones");
   scr.innerHTML = '<div class="appbar hdr m-ind"><div class="hhead"><div class="htxt"><h1 class="title">¿Cumple indicaciones mi paciente?</h1><div class="hsub">Completa los pasos y mira el resultado</div></div></div></div>' +
-    '<div class="n-modos" role="group" aria-label="Qué está fallando">' + ORG.map(function (o) { return '<button type="button" data-modo="' + o[0] + '" aria-pressed="false">' + D[o[1]].replace(/#fff/g, "currentColor") + o[5] + '</button>'; }).join("") + '</div><div class="content" id="n-ind"></div>';
+    '<div class="n-modos" role="group" aria-label="Qué está fallando">' + ORG.map(function (o) { return '<button type="button" data-modo="' + o[0] + '" aria-pressed="false">' + o[2] + '</button>'; }).join("") + '</div><div class="content"><div id="n-ind"></div></div>';
   var host = $("#n-ind"), LISTO = "";
 
   function tesela(k) {
@@ -383,6 +417,7 @@
   };
   function cond(k, t, s) { return '<div class="n-cond" data-it="' + k + '">' + IL[k] + '<b>' + t + '</b><small>' + s + '</small><div class="n-seg" role="group" aria-label="' + t + '">' + botones("va." + k, SN) + '</div></div>'; }
 
+  var RELOJ = '<svg class="n-tie" viewBox="0 0 340 108" role="img" aria-label="Minuto 0, parada presenciada. De 10 a 15 minutos de RCP avanzada sin pulso, activar el equipo ECMO. Canulación idealmente en los primeros 30 minutos."><path d="M14 46H326" stroke="var(--surface-3)" stroke-width="14" stroke-linecap="round"/><path d="M114 46H165" stroke="#DFA43A" stroke-width="14"/><path d="M165 46H318" stroke="var(--crit-dot)" stroke-width="14"/><g fill="var(--surface)" stroke="var(--ink)" stroke-width="4"><circle cx="16" cy="46" r="9"/><circle cx="114" cy="46" r="9"/><circle cx="165" cy="46" r="9"/><circle cx="318" cy="46" r="9"/></g><text class="b" x="8" y="24">0</text><text class="b" x="139" y="24" text-anchor="middle">10–15 min</text><text class="b" x="332" y="24" text-anchor="end">30 min</text><text x="8" y="80">Parada</text><text x="8" y="97">presenciada</text><text x="139" y="80" text-anchor="middle">Sin pulso:</text><text x="139" y="97" text-anchor="middle">avisar al equipo</text><text x="332" y="80" text-anchor="end">Canulado,</text><text x="332" y="97" text-anchor="end">idealmente</text></svg>';
   var VACIAR = ["Vaciar los datos", "data-vaciar-ind"];
   var CUERPO = {
     vv: function () {
@@ -404,7 +439,7 @@
         FIN + pies([VACIAR]);
     },
     ecpr: function () {
-      return '<section class="n-blo"><h2>El reloj de la parada</h2>' + '<svg class="n-tie" viewBox="0 0 340 108" role="img" aria-label="Minuto 0, parada presenciada. De 10 a 15 minutos de RCP avanzada sin pulso, activar el equipo ECMO. Canulación idealmente en los primeros 30 minutos."><path d="M14 46H326" stroke="var(--surface-3)" stroke-width="14" stroke-linecap="round"/><path d="M114 46H165" stroke="#DFA43A" stroke-width="14"/><path d="M165 46H318" stroke="var(--crit-dot)" stroke-width="14"/><g fill="var(--surface)" stroke="var(--ink)" stroke-width="4"><circle cx="16" cy="46" r="9"/><circle cx="114" cy="46" r="9"/><circle cx="165" cy="46" r="9"/><circle cx="318" cy="46" r="9"/></g><text class="b" x="8" y="24">0</text><text class="b" x="139" y="24" text-anchor="middle">10–15 min</text><text class="b" x="332" y="24" text-anchor="end">30 min</text><text x="8" y="80">Parada</text><text x="8" y="97">presenciada</text><text x="139" y="80" text-anchor="middle">Sin pulso:</text><text x="139" y="97" text-anchor="middle">avisar al equipo</text><text x="332" y="80" text-anchor="end">Canulado,</text><text x="332" y="97" text-anchor="end">idealmente</text></svg>' + '</section>' +
+      return '<section class="n-blo"><h2>El reloj de la parada</h2>' + RELOJ + '</section>' +
         etapa(1, "Criterios", "Responde a las cinco preguntas.", seg("edad", [["65", "≤ 65"], ["69", "66–69"], ["70", "≥ 70"]], "Edad (años)") + seg("pres", SN, "¿Parada presenciada?") + seg("lugar", [["intra", "En el hospital"], ["extra", "Fuera del hospital"]], "¿Dónde ha sido?") +
           seg("ritmo", [["fv", "FV o TV"], ["tep", "TEP"], ["otro", "Otro ritmo"], ["asistolia", "Asistolia"]], "Ritmo inicial o causa") + seg("rosc15", [["1", "Sí"], ["0", "Todavía no"]], "¿15 min de RCP sin recuperar el pulso?")) +
         etapa(2, "Exclusiones", "Marca las que tenga.", chks("cpex", CPEX, "var(--crit-dot)", true)) + FIN +
@@ -562,7 +597,7 @@
     if (MODO === "vv") pintaVV(); else if (MODO === "va") pintaVA(); else pintaFalta();
   }
   function pintaInd() {
-    if (LISTO !== MODO) { LISTO = MODO; host.innerHTML = CUERPO[MODO](); host.scrollTop = 0; if (plegado) pliega(false); E.refrescar(); }
+    if (LISTO !== MODO) { LISTO = MODO; host.innerHTML = CUERPO[MODO](); host.parentNode.scrollTop = 0; E.refrescar(); }
     pintaMarcas(); barra();
   }
   function poner(id, v) { var s = document.getElementById(id); s.value = v; if (v === "") s.selectedIndex = -1; s.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -574,7 +609,7 @@
     if (d.fu) { abiertas[d.fu] = !abiertas[d.fu]; $("#n-fuentes").innerHTML = fuentes(); $('[data-fu="' + d.fu + '"]', cartel).focus({ preventScroll: true }); return; }
     if (d.cierraCartel !== undefined) { cierraCartel(); return; }
     if (d.fin !== undefined) { if (d.fin === "" && verdicto() === "fd") aLoQueFalta(); else abreCartel(); return; }
-    if (d.vaciarInd !== undefined) { vacia(); E.vaciarCriterios(); host.scrollTop = 0; pintaMarcas(); return; }
+    if (d.vaciarInd !== undefined) { vacia(); E.vaciarCriterios(); host.parentNode.scrollTop = 0; pintaMarcas(); return; }
     if (d.rx !== undefined) { RX = RX || [false, false, false, false]; RX[+d.rx] = !RX[+d.rx]; if (!RX.some(Boolean)) RX = null; poner("k-rx", RX ? String(RX.filter(Boolean).length) : ""); }
     else if (d.seg) {
       var v = valor(d.seg) === d.v ? "" : d.v, tri = v === "" ? null : v === "1"; // volver a tocar lo elegido lo quita
@@ -598,8 +633,189 @@
   document.addEventListener("ecmo:criterios", function () { if (MODO === "vv") pintaVV(); });
   document.addEventListener("ecmo:indicacion", function (e) { MODO = e.detail; pintaInd(); });
 
+  // ---------- ronda diaria ----------
+  // Los mismos campos y avisos: cambia cómo se recorren. Un grupo cada vez, con su progreso, en vez de acordeones.
+  var GR = [["pac", "Paciente"], ["cir", "Circuito"], ["hem", "Hemod."], ["gas", "Gases"], ["lab", "Analítica"], ["ven", "Ventil."]];
+  var ron = $("#screen-ronda"), anillo = '<svg class="an" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/><circle class="p" cx="22" cy="22" r="20" pathLength="100"/></svg>';
+  function grupo(g) { return $('.fieldset[data-group="' + g + '"]', ron); }
+  function montaRonda() {
+    var c = $(".content", ron), pri = grupo("pac");
+    var nav = document.createElement("nav");
+    nav.className = "n-pasos"; nav.setAttribute("aria-label", "Apartados de la ronda");
+    nav.innerHTML = GR.map(function (g) {
+      return '<button type="button" data-gr="' + g[0] + '"><span class="ci">' + anillo + $(".gi", grupo(g[0])).innerHTML + '</span><span>' + g[1] + '</span></button>';
+    }).join("");
+    c.insertBefore(nav, pri);
+    GR.forEach(function (g, i) {
+      var f = grupo(g[0]), h = $(".fs-head", f), sig = GR[i + 1];
+      // El título deja de ser un botón: aquí no se pliega nada.
+      var t = document.createElement("div");
+      t.className = "fs-head"; t.innerHTML = h.innerHTML; h.parentNode.replaceChild(t, h);
+      $(".lbl", t).setAttribute("role", "heading"); $(".lbl", t).setAttribute("aria-level", "2");
+      $(".fs-body", f).insertAdjacentHTML("beforeend", '<button type="button" class="n-pill b n-sig" ' + (sig ? 'data-gr="' + sig[0] + '">Seguir con ' + $(".lbl", grupo(sig[0])).textContent.trim().toLowerCase() : 'data-avisos>Ver qué revisar hoy') + '</button>');
+    });
+    // El circuito, dibujado, con sus valores encima. Tocar uno abre la misma hoja que su casilla.
+    var v = function (k, t, cl) { return '<button type="button" class="' + cl + '" data-esp="' + k + '"><small>' + t + '</small><b data-val="' + k + '">—</b></button>'; };
+    $(".fs-body", grupo("cir")).insertAdjacentHTML("afterbegin", '<div class="n-circ">' + DIB.circuito() + v("p1", "P1", "a") + v("rpm", "rpm", "b") + v("flujo", "Flujo", "c") + v("p2", "P2", "d") + v("sweep", "Gas", "e") + '<span class="f" data-esp="dpm"><small>ΔP</small><b>—</b></span>' + v("p3m", "P3", "g") + '</div>');
+    var ej = $("#r-ejemplo");
+    ej.innerHTML = '<span>Toca un valor para escribirlo. Los avisos aparecen según rellenas.</span><button type="button" class="n-pill o" data-ejemplo>Ver un ejemplo</button>';
+    abreGrupo("cir");
+  }
+  function abreGrupo(g, mueve) {
+    $$(".fieldset", ron).forEach(function (f) { f.classList.toggle("open", f.dataset.group === g); });
+    $$(".n-pasos button", ron).forEach(function (b) { if (b.dataset.gr === g) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    if (!mueve) return;
+    // Midiendo el grupo: la barra de pasos es fija y su posición cambia al desplazar.
+    var c = $(".content", ron), nav = $(".n-pasos", ron), y = grupo(g).getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - nav.offsetHeight - bar.offsetHeight - bar.offsetTop - 8;
+    if (c.scrollTop > y) c.scrollTop = y;
+    $(".lbl", grupo(g)).tabIndex = -1; $(".lbl", grupo(g)).focus({ preventScroll: true });
+  }
+  function pintaRonda() {
+    var tot = 0, lle = 0;
+    GR.forEach(function (g) {
+      var f = grupo(g[0]), m = /(\d+) de (\d+)/.exec($(".fs-cnt", f).textContent) || [0, 0, 1], b = $('.n-pasos [data-gr="' + g[0] + '"]', ron);
+      var cr = $(".fs-bdg .crit", f), wa = $(".fs-bdg .warn", f);
+      tot += +m[2]; lle += +m[1];
+      b.style.setProperty("--p", 100 * m[1] / m[2]);
+      b.className = cr ? "crit" : wa ? "warn" : +m[1] ? "ok" : "";
+      b.setAttribute("aria-label", $(".lbl", f).textContent + ", " + m[1] + " de " + m[2] + " valores" + (cr ? ", " + cr.textContent + " críticos" : "") + (wa ? ", " + wa.textContent + " a vigilar" : ""));
+    });
+    $$("#r-sum .badge").forEach(function (x) { x.innerHTML = x.textContent.replace(/^(\d+) /, "<b>$1</b> "); });
+    $("#r-sum").insertAdjacentHTML("afterbegin", '<span class="n-tot" style="--p:' + 100 * lle / tot + '" role="img" aria-label="' + lle + " de " + tot + ' valores rellenos">' + anillo + '<b>' + lle + '</b></span>');
+    $$("[data-esp]", ron).forEach(function (e) {
+      var t = e.dataset.esp === "dpm" ? $("#r-dpm") : $('.vt[data-edit="' + e.dataset.esp + '"]', ron);
+      if (e.dataset.esp === "dpm") $("b", e).textContent = $("#r-dpm-v").textContent;
+      e.classList.toggle("crit", t.classList.contains("crit")); e.classList.toggle("warn", t.classList.contains("warn"));
+    });
+    var nada = !$$("#r-derived .v").some(function (x) { return x.textContent !== "—"; });
+    $("#r-derived").classList.toggle("n-nada2", nada);
+  }
+  ron.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.esp) $('.vt[data-edit="' + b.dataset.esp + '"]', ron).click();
+    else if (b.dataset.gr) { abreGrupo(b.dataset.gr, true); E.vibrar(); }
+    else if (b.dataset.avisos !== undefined) $("#r-go-avisos").click();
+    else if (b.dataset.ejemplo !== undefined) $('#r-menu [data-act="ejemplo"]').click();
+  });
+  document.addEventListener("ecmo:ronda", pintaRonda);
+
+  // ---------- guías y pantallas de consulta ----------
+  // El texto es el de index.html (el mismo del diseño clásico). Aquí solo se cambia cómo se presenta.
+  function titulo(s, t) { return $$("#screen-" + s + " h3.rh").filter(function (h) { return normal(h.textContent).indexOf(normal(t)) === 0; })[0]; }
+  function tras(h, sel) { var n = h.nextElementSibling; while (n && !n.matches("h3.rh")) { if (n.matches(sel)) return n; n = n.nextElementSibling; } return null; }
+  function puntos(t) { return t.split(" · ").map(function (x) { return "<li>" + x.charAt(0).toUpperCase() + x.slice(1) + "</li>"; }).join(""); }
+  function caja(html, cl) { var d = document.createElement("div"); d.className = cl; d.innerHTML = html; return d; }
+  // Tarjetas de canulación: el esquema grande y, debajo, su texto.
+  function esquemas(h) {
+    var def = tras(h, ".deflist"), host2 = caja("", "deflist n-esqs");
+    def.parentNode.insertBefore(host2, def);
+    $$(".dl-row", def).forEach(function (r) {
+      var b = $("[data-esquema]", r);
+      if (!b) return;
+      r.classList.remove("hl");
+      r.insertAdjacentHTML("afterbegin", '<button type="button" class="im" data-esquema="' + b.dataset.esquema + '" aria-label="Ampliar el esquema: ' + b.parentNode.firstChild.textContent.trim().toLowerCase() + '"><img src="img/' + b.dataset.esquema + '.svg" alt="" loading="lazy">' + ic("lupa") + '</button>');
+      b.remove(); host2.appendChild(r);
+    });
+  }
+  function perlaFila(id, t, d) { return '<button type="button" class="n-ira" data-perla="' + id + '"><span class="il">' + DIB.perla(id) + '</span><span><b>' + t + '</b><small>' + d + '</small></span>' + ic("der") + '</button>'; }
+  var CAUSAS = ["iam", "tormenta", "miocarditis", "takotsubo", "periparto", "descompensacion", "postcardiotomia", "injerto", "ecpr", "tep", "htp"], OTRAS = ["pci", "septica", "toxicos", "anafilaxia", "hipotermia", "vd"];
+  function montaGuias() {
+    var h, n, x;
+    // VV: indicaciones
+    h = titulo("vv", "Indicaciones");
+    x = tras(h, ".kgrid");
+    x.parentNode.insertBefore(caja('<svg class="n-pf" viewBox="-6 -6 332 172" role="img" aria-label="PaO₂/FiO₂: por debajo de 80, indicación; por debajo de 150, considerar">' + arco(0, 80, "var(--crit-dot)") + arco(80, 150, "#DFA43A") + arco(150, 400, "var(--good-line)") + marca(80) + marca(150) + '<text class="num" x="160" y="118" text-anchor="middle">P/F</text><text x="160" y="146" text-anchor="middle" font-size="14.500">PaO₂ / FiO₂</text></svg>', "n-blo n-arco"), x);
+    tras(h, "h4.rh4").nextElementSibling.classList.add("n-desl");
+    esquemas(titulo("vv", "Configuración"));
+    // VV: ventilación, con el respirador de la perla
+    h = titulo("vv", "Ventilación"); n = caja("", "n-banda");
+    h.classList.add("n-enb"); h.parentNode.insertBefore(n, h.nextSibling);
+    n.innerHTML = '<div class="pix" id="n-vent"></div>';
+    while (n.nextElementSibling && !n.nextElementSibling.matches("h3.rh")) n.appendChild(n.nextElementSibling);
+    x = $(".note", n);
+    x.outerHTML = '<div class="n-regla"><h4>Regla del 10</h4><div><span><b>10</b>PEEP</span><span><b>10</b>FR</span><span><b>10</b>PC sobre PEEP</span></div><p>Es el arranque, con un pico de 20. Titular desde ahí; no subir el ventilador por una hipoxemia tolerada.</p></div>';
+    n.insertAdjacentHTML("beforeend", '<button type="button" class="n-pill w" data-perla="respirador-vv">Abrir la perla del respirador</button>');
+    // VV: algoritmo de la hipoxemia, en árbol
+    h = titulo("vv", "Hipoxemia"); x = tras(h, "h4.rh4").nextElementSibling;
+    x.className = "n-arbol"; x.innerHTML = '<div class="pr"><b>PO₂ postmembrana</b></div><div class="ra"><div class="ho crit"><i>Baja</i><b>Disfunción de membrana</b><span>Recambio</span></div><div class="no"><i>Normal</i><div class="pr"><b>SvO₂ premembrana</b></div><div class="ra"><div class="ho"><i>Alta</i><b>Recirculación</b></div><div class="ho"><i>Normal</i><b>Flujo inadecuado</b><span>Subir rpm; revisar Hb, sedación y temperatura</span></div></div></div></div>';
+    titulo("vv", "Destete").parentNode.insertBefore(caja('<button type="button" class="n-pill o" data-n="calc" data-tab-ir="recirc">Calcular la recirculación</button>', "n-pie2"), titulo("vv", "Destete"));
+    x = $("#screen-vv .content"); x.appendChild(caja(perlaFila("destete", "Perla: destete paso a paso", "VV con el gas y VA con el flujo"), "n-pie2"));
+
+    // VA: shock refractario
+    h = titulo("va", "Shock refractario"); x = tras(h, ".deflist");
+    var cond2 = function (k, t, d) { return '<div class="n-cond">' + IL[k] + '<b>' + t + '</b><small>' + d + '</small></div>'; };
+    x.outerHTML = '<p class="rp">Se dan las cuatro a la vez:</p><div class="n-conds n-def">' + cond2("ic", "IC < 2,2 L/min/m²", "Gasto bajo") + cond2("perf", "Hipotensión o hipoperfusión", "Diuresis < 0,5 mL/kg/h, frialdad, alteración mental o lactato > 2") + cond2("vol", "Volemia óptima", "Y el shock persiste") + cond2("farm", "Fármacos a dosis altas", "Dopamina o dobutamina > 10, milrinona > 0,5, noradrenalina > 0,5, adrenalina > 0,1 µg/kg/min") + '</div>';
+    // VA: la misma escalera SCAI de las indicaciones
+    h = titulo("va", "SCAI"); x = tras(h, ".deflist"); var cap = $(".deflist-cap", x).innerHTML.replace("Filas resaltadas = indicación de VA. ", "");
+    x.className = "n-blo"; x.innerHTML = '<div class="n-scai" role="group" aria-label="Etapas SCAI">' + SCAI.map(function (s) { return '<button type="button" data-etapa="' + s[0] + '" aria-pressed="false" aria-label="SCAI ' + s[0] + ", " + s[1] + '" style="--h:' + s[3] + ";--c:" + s[4] + (s[5] ? ";--t:" + s[5] : "") + '">' + s[0] + '</button>'; }).join("") + '</div><div class="n-llave"><span>Indicación de VA</span></div><p class="n-exp" id="n-etapa" aria-live="polite"></p><p class="nota">' + cap + '</p>';
+    etapaSCAI("D");
+    // VA: indicaciones con icono
+    h = titulo("va", "Indicaciones");
+    var tags = $$(".tags", h.parentNode);
+    [CAUSAS, OTRAS].forEach(function (l, k) {
+      var t = tags[k];
+      t.className = "n-causas" + (k ? " otras" : "");
+      $$("span", t).forEach(function (e, i) { e.innerHTML = DIB.causa(l[i]) + '<b>' + e.innerHTML + '</b>'; });
+    });
+    tras(h, ".n-causas.otras").insertAdjacentHTML("afterend", '<div class="n-pie2"><button type="button" class="n-pill b" data-ind="va">¿Cumple mi paciente?</button></div>');
+    // VA: contraindicaciones en dos tarjetas
+    h = titulo("va", "Contraindicaciones"); x = tras(h, ".deflist");
+    var lis = function (l) { return '<ul>' + l.map(function (y) { return "<li>" + y[0] + (y[1] ? "<small>" + y[1] + "</small>" : "") + "</li>"; }).join("") + '</ul>'; };
+    x.className = "n-dos"; x.innerHTML = '<section class="crit"><h4>' + ic("alto") + 'Absolutas</h4>' + lis(VAABS) + '</section><section class="warn"><h4>' + ic("igual") + 'Relativas</h4>' + lis(VAREL) + '<p>Valorar SAVE al activar.</p></section>';
+    esquemas(titulo("va", "Canulación"));
+    // VA: Arlequín, con su perla
+    h = titulo("va", "Síndrome de Arlequín");
+    h.parentNode.insertBefore(caja(perlaFila("arlequin", "Ver la perla del síndrome", "Muñeco interactivo: qué sangre llega a cada brazo"), "n-pie2 ar"), h.nextSibling);
+    // VA: ECPR con su reloj
+    h = titulo("va", "ECPR"); x = tras(h, ".deflist");
+    x.parentNode.insertBefore(caja(RELOJ, "n-blo"), x);
+    $$(".dl-row", x).forEach(function (f) { var v = $(".dl-v", f); v.innerHTML = '<ul class="n-li">' + puntos(v.innerHTML) + '</ul>'; });
+    x.insertAdjacentHTML("afterend", '<div class="n-pie2"><button type="button" class="n-pill b" data-ind="ecpr">¿Cumple criterios de ECPR?</button></div>');
+
+    // Tablas de cifras sueltas: cada una en su casilla
+    $$(".deflist.tight").forEach(function (d) {
+      var l = $$(".dl-row", d);
+      l.forEach(function (f) { f.classList.toggle("ancha", $(".dl-v", f).textContent.length > 15 || $(".dl-k", f).textContent.length > 24); });
+      var fin = l.filter(function (f) { return !f.classList.contains("ancha"); });
+      if (fin.length % 2) fin[fin.length - 1].classList.add("ancha");
+    });
+    // Anticoagulación: la tabla de ajuste, con el sentido del cambio
+    x = tras(titulo("anticoag", "Ajuste de la perfusión"), ".deflist"); x.className = "deflist n-ajuste";
+    $$(".dl-row", x).forEach(function (f) {
+      var v = $(".dl-v", f), m = v.textContent.split(" → "), sube = m[0].charAt(0) === "+", baja = m[1] && !sube;
+      f.classList.add(sube ? "sube" : baja ? "baja" : "igual");
+      $(".dl-k", f).innerHTML = $(".dl-k", f).innerHTML.replace(" · ", "<br>");
+      v.innerHTML = m[1] ? '<b>' + m[1] + '</b><small>' + m[0] + '</small>' : '<b>' + m[0] + '</b>';
+      f.insertAdjacentHTML("afterbegin", '<i aria-hidden="true">' + ic(sube ? "sube" : baja ? "baja" : "igual") + '</i>');
+    });
+  }
+  function etapaSCAI(l) {
+    var s = SCAI.filter(function (x) { return x[0] === l; })[0];
+    $$("[data-etapa]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.etapa === l)); });
+    $("#n-etapa").innerHTML = "<b>" + s[0] + ", " + s[1].toLowerCase() + ".</b> " + esc(s[2]);
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-etapa]"); if (b) { etapaSCAI(b.dataset.etapa); E.vibrar(); } });
+
+  // El respirador y los dibujos solo se mueven mientras se ven.
+  var paraVent = null, vent = null;
+  function mueveDibujos() {
+    var va = !!vent && vent.ve && E.actual() === "vv" && !document.hidden;
+    if (va && !paraVent) paraVent = window.ECMO_PIX.respirador(vent.el) || function () {};
+    else if (!va && paraVent) { paraVent(); paraVent = null; }
+  }
+  function vigila() {
+    vent = { el: $("#n-vent"), ve: !window.IntersectionObserver };
+    if (!window.IntersectionObserver) return;
+    new IntersectionObserver(function (l) { vent.ve = l[l.length - 1].isIntersecting; mueveDibujos(); }).observe(vent.el);
+    var o = new IntersectionObserver(function (l) { l.forEach(function (x) { x.target.classList.toggle("mueve", x.isIntersecting); }); });
+    $$(".n-ficha .im,.n-cub,.n-circ,.n-org .il,.n-herr.aviso .ph").forEach(function (x) { o.observe(x); });
+    document.addEventListener("visibilitychange", mueveDibujos);
+  }
+
   // Arranque: los criterios empiezan vacíos (en el clásico traen valores de ejemplo).
   E.vaciarCriterios();
   $("#screen-checklists .title").textContent = "Maletas";
+  enFlujo(); montaRonda(); montaGuias(); pintaRonda(); vigila();
   refrescaInicio(); refrescaPerlas(); controles(); pintaMenu(); barra();
 })();

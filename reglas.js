@@ -50,7 +50,7 @@
 
       /* --- reglas --- */
       var f = [];
-      var CH = "Protocolo CHUB", EL = "ELSO 1.4", CL = "Algoritmos Clínic";
+      var CH = "Protocolo CHUB", EL = "ELSO 1.4", CL = "Algoritmo propuesto";
       function tagCat(from, cat) { for (var i = from; i < f.length; i++) if (!f[i].cat) f[i].cat = cat; }
 
       var _iCirc = f.length;

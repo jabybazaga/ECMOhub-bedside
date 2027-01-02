@@ -1438,6 +1438,7 @@
     if (bi && rondaEjemplo) { bi.disabled = true; bi.title = "Con valores de ejemplo no se genera informe"; }
     else if (bi) bi.title = "";
     guardarRonda();
+    avisa("ronda");
   }
   document.addEventListener("click", function (e) {
     if (e.target.closest("#r-go-avisos")) {
@@ -1840,6 +1841,8 @@
       $$(".dl-row, .note", c).forEach(function (r) { if (r.querySelector(".pill.elso")) r.classList.add("ext"); });
     });
   }
+  // Lo que tapa la barra fija al desplazar hasta un apartado: 10 px en el diseño clásico; en el nuevo, su scroll-padding-top.
+  function tope(c) { return (NUEVO && parseFloat(getComputedStyle(c).scrollPaddingTop)) || 10; }
   function buildSecnav(name) {
     var scr = screens[name];
     var nav = scr && scr.querySelector("[data-secnav]");
@@ -1852,14 +1855,14 @@
       b.textContent = cleanTitle(h);
       if (h.classList.contains("ext")) b.classList.add("ext");
       b.addEventListener("click", function () {
-        content.scrollTo({ top: Math.max(0, h.offsetTop - content.offsetTop - 10), behavior: "smooth" });
+        content.scrollTo({ top: Math.max(0, h.offsetTop - content.offsetTop - tope(content)), behavior: "smooth" });
       });
       nav.appendChild(b);
       return b;
     });
     var actual = -1;
     function spy() {
-      var y = content.scrollTop + 60, idx = 0;
+      var y = content.scrollTop + tope(content) + 50, idx = 0;
       hs.forEach(function (h, i) { if (h.offsetParent !== null && h.offsetTop - content.offsetTop <= y) idx = i; });
       // Al final del todo, la última sección puede no llegar arriba: se marca su pestaña si se ve.
       if (content.scrollTop + content.clientHeight >= content.scrollHeight - 4) {
@@ -1947,7 +1950,7 @@
   function scrollA(el) {
     var c = el.closest(".content");
     if (!c) return;
-    var y = el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10;
+    var y = el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - tope(c);
     c.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
   function buildIndex() {
