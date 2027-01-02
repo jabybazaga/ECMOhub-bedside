@@ -24,15 +24,15 @@
   };
   function ic(k) { return '<svg class="n-ic" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>'; }
   var LOGO = '<svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 9a7 7 0 0 1 7-7h6" fill="none" stroke="#5E9BE0" stroke-width="3.400" stroke-linecap="round"/><path d="M28 9a7 7 0 0 1-7 7h-6" fill="none" stroke="#E0504B" stroke-width="3.400" stroke-linecap="round"/><path d="M15 2v14" stroke="currentColor" stroke-width="3.400"/></svg>';
-  // VV, VA y parada: lo que falla, recortado del dibujo del circuito.
+  // Lo que falla en cada caso: pulmón, corazón o pulso.
   var D = {
-    pulmon: DIB.soporte("vv", { caja: "130 62 252 180", ajuste: "xMidYMid slice", mudo: 1 }),
-    corazon: DIB.soporte("va", { caja: "196 62 150 165", ajuste: "xMidYMid slice", mudo: 1 }),
-    parada: '<svg class="n-dib" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path class="ecg" pathLength="100" d="M2 36h12l6-20 9 34 6-20 4 6h23" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    pulmon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 6v20M32 26c0 5-5 6-8 9M32 26c0 5 5 6 8 9" stroke="#DDE9F5" stroke-width="4" stroke-linecap="round"/><path d="M25 21c-9 0-18 13-18 27 0 8 3 10 8 9 7-1 12-4 12-11V25c0-2-1-4-2-4Z" fill="#8FBDEB"/><path d="M39 21c9 0 18 13 18 27 0 8-3 10-8 9-7-1-12-4-12-11V25c0-2 1-4 2-4Z" fill="#5C96D3"/></svg>',
+    corazon: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M36 20V9c0-3 5-5 9-3M28 20v-9" stroke="#F6D5D2" stroke-width="5" stroke-linecap="round"/><path d="M33 23c6-9 23-7 23 8 0 14-15 21-24 28C22 52 8 46 8 31c0-14 18-18 25-8Z" fill="#E9716B"/><path d="M33 23c-4 8 2 15-3 22" stroke="#9E2622" stroke-width="3" stroke-linecap="round"/></svg>',
+    parada: '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M4 36h11l6-20 9 34 6-20 4 6h20" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  var ORG = [["vv", "pulmon", "ECMO VV", "Hipoxemia o hipercapnia refractarias"],
-    ["va", "corazon", "ECMO VA", "Shock cardiogénico refractario"],
-    ["ecpr", "parada", "ECPR", "PCR refractaria"]];
+  var ORG = [["vv", "pulmon", "ECMO VV", "Hipoxemia o hipercapnia refractarias", "#1D4674"],
+    ["va", "corazon", "ECMO VA", "Shock cardiogénico refractario", "#74211F"],
+    ["ecpr", "parada", "ECPR", "PCR refractaria", "#333E44"]];
   // Por dónde sale y vuelve la sangre en el dibujo de cada guía
   var VIA = { vv: ["Vena femoral, con la punta en la cava inferior", "Vena yugular, hasta la aurícula derecha"], va: ["Vena femoral, con la punta en la aurícula derecha", "Arteria femoral, con perfusión distal de la pierna"] };
   function leyenda(m) { return '<dl class="n-ley"><div><dt class="az">Drenaje</dt><dd>' + VIA[m][0] + '</dd></div><div><dt class="ro">Retorno</dt><dd>' + VIA[m][1] + '</dd></div></dl>'; }
@@ -56,7 +56,7 @@
       '<span><b>' + esc(t) + '</b>' + (d ? '<small>' + esc(d) + '</small>' : "") + '</span></button>';
   }
   var subSop = "vv", abierto = -1;
-  function dib(i) { return D[ORG[i][1]]; }
+  function dib(i) { return D[ORG[i][1]].replace("<svg ", '<svg style="background:' + ORG[i][4] + '" '); }
   function panelSoporte() {
     var vv = subSop === "vv";
     return '<div class="n-sub"><button type="button" aria-pressed="' + vv + '" data-sop="vv">ECMO VV</button><button type="button" aria-pressed="' + !vv + '" data-sop="va">ECMO VA</button></div><div class="n-pila">' +
@@ -189,8 +189,9 @@
   ini.id = "n-inicio";
   function foto(n, ancha, alt) { return '<picture>' + (ancha ? '<source media="(orientation:landscape) and (min-width:700px)" srcset="' + IMG + ancha + '.webp">' : "") + '<img src="' + IMG + n + '.webp" alt="' + alt + '"></picture>'; }
   function ctl(id) { return '<div class="n-ctl" data-c="' + id + '"><button type="button" aria-label="Anterior">' + ic("izq") + '</button><span></span><button type="button" aria-label="Siguiente">' + ic("der") + '</button></div>'; }
-  function ficha(t, sub, titulo, p) {
-    return '<article class="n-ficha"><div class="im">' + DIB.soporte(t, { rot: 1 }) + '</div><div class="bd"><h3>' + titulo + '</h3><p>' + sub + '. ' + p + '</p>' + leyenda(t) + '<button type="button" class="n-pill b" data-n="' + t + '">Abrir la guía</button></div></article>';
+  function ficha(i, sub) {
+    var o = ORG[i];
+    return '<article class="n-ficha"><div class="im" style="--oc:' + o[4] + '">' + D[o[1]] + '</div><div class="bd"><h3>' + o[2] + '</h3><p>' + sub + '</p><button type="button" class="n-pill b" data-n="' + o[0] + '" aria-label="Abrir la guía de ' + o[2] + '">Abrir la guía</button></div></article>';
   }
   function herr(ph, t, p, b, a, c) { return '<article class="n-herr' + (c ? " " + c : "") + '"><div class="ph">' + ph + '</div><div class="bd"><h3>' + t + '</h3><p>' + p + '</p><button type="button" class="n-pill b" ' + a + '>' + b + '</button></div></article>'; }
   function img(n) { return '<img src="' + IMG + n + '.webp" alt="" loading="lazy">'; }
@@ -204,10 +205,9 @@
     '</div><div class="n-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>' +
     '<section class="n-sec" id="n-favs" hidden><h2>Tus favoritos</h2><div class="n-favs"></div></section>' +
     '<section class="n-sec"><h2>¿Cumple indicaciones mi paciente?</h2><p>Elige el soporte y contesta paso a paso.</p><div class="n-tres">' + ORG.map(function (o) {
-      return '<button type="button" class="n-org" data-ind="' + o[0] + '"><span class="il">' + D[o[1]] + '</span><span><b>' + o[2] + '</b><small>' + o[3] + '</small></span>' + ic("der") + '</button>'; }).join("") + '</div></section>' +
-    '<section class="n-sec"><h2>Elige el soporte</h2><div class="n-sop">' +
-      ficha("vv", "Soporte respiratorio", "ECMO venovenosa", "Ventilación, hipoxemia, recirculación y destete.") +
-      ficha("va", "Soporte circulatorio", "ECMO venoarterial", "Distensión del VI, Arlequín, ECPR y destete.") + '</div></section>' +
+      return '<button type="button" class="n-org" data-ind="' + o[0] + '"><span class="il" style="--oc:' + o[4] + '">' + D[o[1]] + '</span><span><b>' + o[2] + '</b><small>' + o[3] + '</small></span>' + ic("der") + '</button>'; }).join("") + '</div></section>' +
+    '<section class="n-sec"><h2>Guías</h2><p>Del inicio al destete, paso a paso.</p><div class="n-sop">' +
+      ficha(0, "Soporte respiratorio") + ficha(1, "Soporte circulatorio") + '</div></section>' +
     '<section class="n-osc"><h2>Herramientas</h2><div class="n-carr" id="n-c2">' +
       herr(img("heparina"), "Anticoagulación", "Calculadora de heparina y bivalirudina, y debajo la pauta.", "Calcular y ver la pauta", 'data-n="anticoag"') +
       herr(img("calculadora"), "Calculadoras", "DO₂ y VO₂, recirculación, heparina, RESP y SAVE.", "Calcular", 'data-n="calc"') +
@@ -389,7 +389,7 @@
   var cuenta = function (o) { return Object.keys(o).filter(function (k) { return o[k]; }).length; };
   var scr = document.getElementById("screen-indicaciones");
   scr.innerHTML = '<div class="appbar hdr m-ind"><div class="hhead"><div class="htxt"><h1 class="title">¿Cumple indicaciones mi paciente?</h1><div class="hsub">Completa los pasos y mira el resultado</div></div></div></div>' +
-    '<div class="n-modos" role="group" aria-label="Qué está fallando">' + ORG.map(function (o) { return '<button type="button" data-modo="' + o[0] + '" aria-pressed="false">' + o[2] + '</button>'; }).join("") + '</div><div class="content"><div id="n-ind"></div></div>';
+    '<div class="n-modos" role="group" aria-label="Qué está fallando">' + ORG.map(function (o) { return '<button type="button" data-modo="' + o[0] + '" aria-pressed="false">' + D[o[1]].replace(/#fff/g, "currentColor") + o[2] + '</button>'; }).join("") + '</div><div class="content"><div id="n-ind"></div></div>';
   var host = $("#n-ind"), LISTO = "";
 
   function tesela(k) {
