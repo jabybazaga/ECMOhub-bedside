@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "LázaroFlow · Parada cardiaca",
+  "short_name": "Parada",
+  "description": "Guía paso a paso de la parada cardiaca en el hospital, con registro de tiempos e informe final.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10242B",
+  "theme_color": "#10242B",
+  "lang": "es",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

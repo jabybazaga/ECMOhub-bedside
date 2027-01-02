@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carteles con QR · LázaroFlow</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+.hoja{display:grid;gap:16px}
+.cartel{border:2px solid var(--noche);border-radius:16px;overflow:hidden;text-align:center;background:#fff}
+.cartel header{background:var(--rojo);color:#fff;padding:22px 16px;font:800 clamp(30px,8vw,54px)/1.05 var(--tit)}
+.cartel svg{width:min(76%,110mm);height:auto;display:block;margin:18px auto 10px}
+.cartel p{font-size:22px;padding:0 16px}
+.cartel .l{font:800 30px var(--tit);padding:12px 16px 20px}
+@media print{@page{size:A4;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cartel{break-after:page;height:268mm;display:flex;flex-direction:column;justify-content:space-between}.cartel header{font-size:56pt}.cartel p{font-size:22pt}.cartel .l{font-size:34pt}}
+</style>
+</head>
+<body>
+<div id="app"><main>
+  <section class="no-papel datos">
+    <h1>Carteles con QR</h1>
+    <p>Escribe una ubicación por línea. Sale un cartel A4 por cada una, y la app dirá ese lugar al pedir ayuda y en el informe.</p>
+    <label class="c">Ubicaciones<textarea id="lug" rows="6">Planta 5, Medicina Interna
+Urgencias</textarea></label>
+    <label class="c">Dirección de la app<input id="url" type="url"></label>
+    <button class="b rojo" id="imp">Imprimir carteles</button>
+  </section>
+  <div class="hoja" id="car"></div>
+</main></div>
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function () {
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"] || qrcode.stringToBytes;
+  var lug = document.getElementById("lug"), url = document.getElementById("url"), car = document.getElementById("car");
+  url.value = PARADA_CONFIG.url;
+  function pinta() {
+    car.textContent = "";
+    lug.value.split("\n").map(function (x) { return x.trim().slice(0, 80); }).filter(Boolean).forEach(function (l) {
+      var q = qrcode(0, "M"), a = document.createElement("article"), h = document.createElement("header"), d = document.createElement("div"), p = document.createElement("p"), n = document.createElement("div");
+      q.addData(url.value + "?u=" + encodeURIComponent(l)); q.make();
+      a.className = "cartel"; h.textContent = "Parada cardiaca"; d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+      p.textContent = (PARADA_CONFIG.telefono ? "Llama al " + PARADA_CONFIG.telefono + ". " : "Llama al equipo de parada. ") + "Escanea y sigue los pasos.";
+      n.className = "l"; n.textContent = l;
+      a.append(h, d, p, n); car.append(a);
+    });
+  }
+  lug.addEventListener("input", pinta); url.addEventListener("input", pinta);
+  document.getElementById("imp").addEventListener("click", function () { print(); });
+  pinta();
+})();
+</script>
+</body>
+</html>
