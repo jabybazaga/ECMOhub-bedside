@@ -10,7 +10,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 |---|---|
 | **ELSO** | Guías publicadas de la Extracorporeal Life Support Organization, citadas: *ELSO Guidelines for Adult Respiratory Failure* y *General Guidelines for all ECLS Cases* (v1.4, 2017) y el ELSO Live Registry. |
 | **CHUB** | Protocolo ECMO del Servicio de Medicina Intensiva del Complejo Hospitalario Universitario de Badajoz (aprobado el 02/05/2024) y sus anexos. Pertenece a sus autores. |
-| **Otras publicaciones** | Fuentes externas que no son ELSO: Algoritmos ECMO v2 del Hospital Clínic (2025), SCAI SHOCK (Naidu 2022), Kapur 2022, RESP y SAVE (Schmidt 2014-2015), EOLIA (Combes 2018) y Crs en ECMO VV (Ann Intensive Care 2023). |
+| **Otras publicaciones** | Fuentes externas que no son ELSO: Algoritmos ECMO v2 del Hospital Clínic (2025; en la app, «Algoritmo propuesto»), SCAI SHOCK (Naidu 2022), Kapur 2022, RESP y SAVE (Schmidt 2014-2015), EOLIA (Combes 2018) y Crs en ECMO VV (Ann Intensive Care 2023). |
 | **Propio** | Lo escrito para la app: calculadoras, motor de reglas de la ronda, redacción del informe, perlas interactivas y textos de apoyo. Usa umbrales de CHUB o ELSO, pero la lógica y la redacción son de la app. |
 
 > En pantalla, el contenido del protocolo lleva la etiqueta **CHUB**. Todas las fuentes externas, ELSO incluida, llevan la etiqueta **EXTERNO** (o **EXT** en Fuentes): hoy no hay una etiqueta «ELSO» separada.
@@ -32,6 +32,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 | **Informes** · «PLAN DE GUARDIA» (avisos críticos y a vigilar, con la primera frase de su recomendación) | `app.js` (`planDeGuardia`, `abrirInforme`, `textoPlanoInforme`) | Propio, a partir de los avisos de la ronda | **Recomienda** |
 | **Calculadoras** · Valores derivados y «Qué criterio cumple» | `index.html` (`#screen-calc`), `app.js` | Propio, con criterios CHUB | Calcula |
 | **Calculadoras** · Recirculación | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula |
+| **Calculadoras** · DO₂ y VO₂ | `index.html` (`#pane-o2`), `app.js`, `reglas.js` (`oxigeno`) | Fórmulas: las mismas que los valores derivados de la ronda (propio). Objetivo DO₂/VO₂ 3:1: CHUB | Calcula |
 | **Calculadoras** · Heparina según protocolo (bolo, perfusión en UI/kg/h, bivalirudina) | `index.html` (`#screen-calc`), `app.js` | CHUB | Calcula (dosis según la pauta del protocolo) |
 | **Calculadoras** · RESP y SAVE | `index.html` (`#screen-calc`), `app.js` | Otras publicaciones (Schmidt) | Calcula |
 | **¿Cumple indicaciones mi paciente?** (diseño nuevo) · VV: los mismos criterios de «Qué criterio cumple»; VA y ECPR: criterios, exclusiones y contraindicaciones del protocolo | `nuevo.js`, `reglas.js` (`indicacionVA`, `indicacionECPR`), `app.js` (`calcCriterios`) | CHUB y SCAI; lógica propia | Calcula (dice qué criterio cumple; no indica la ECMO) |

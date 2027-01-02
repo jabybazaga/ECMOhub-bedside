@@ -8,7 +8,7 @@
 <title>ECMO a pie de cama</title>
 <meta name="description" content="Consulta rápida a pie de cama del protocolo de ECMO del CHUB: ronda diaria, calculadoras y referencia VV/VA.">
 
-<link rel="manifest" href="manifest.json?v=51">
+<link rel="manifest" href="manifest.json?v=52">
 <link rel="apple-touch-icon" href="ecmo-chub-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="ecmo-chub-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -138,7 +138,7 @@
 
   <!-- ============ RONDA DIARIA ============ -->
   <section id="screen-ronda" class="screen">
-    <div class="appbar hdr m-ronda tall"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="sp"></span><label class="hchip" aria-label="Box o cama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/></svg><select id="r-box"></select></label><button class="hbtn" id="r-menu-btn" aria-label="Más opciones" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div class="menu" id="r-menu" hidden><button data-act="vaciar">Vaciar todos los valores</button><button data-act="ejemplo">Cargar valores de ejemplo</button></div></div><h1 class="title big">Ronda diaria</h1><div class="hsub" id="r-fecha"></div><div class="modesel" id="ronda-seg" role="radiogroup" aria-label="Tipo de soporte"><button type="button" class="on" data-mode="vv" role="radio" aria-checked="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7"/><path d="M9.5 10c-1.9 0-4 1.7-4.3 4.4-.3 2.6-.5 5.3 1.3 6.4 1.6 1 2.9.1 3-1.4l.5-6.5"/><path d="M14.5 10c1.9 0 4 1.7 4.3 4.4.3 2.6.5 5.3-1.3 6.4-1.6 1-2.9.1-3-1.4l-.5-6.5"/></svg></i><span><b>ECMO VV</b><small>Respiratorio</small></span></button><button type="button" data-mode="va" role="radio" aria-checked="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.8-9.4C.8 7.7 2.5 4 6.2 4c2.1 0 3.9 1.3 4.5 2.9C11.3 5.3 13.1 4 15.2 4c3.7 0 5.4 3.7 4 7.1-2.3 4.8-9.8 9.4-9.8 9.4z"/></svg></i><span><b>ECMO VA</b><small>Cardiocirculatorio</small></span></button></div></div>
+    <div class="appbar hdr m-ronda tall"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="sp"></span><label class="hchip" aria-label="Box o cama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/></svg><select id="r-box" aria-label="Box o cama"></select></label><button class="hbtn" id="r-menu-btn" aria-label="Más opciones" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div class="menu" id="r-menu" hidden><button data-act="vaciar">Vaciar todos los valores</button><button data-act="ejemplo">Cargar valores de ejemplo</button></div></div><h1 class="title big">Ronda diaria</h1><div class="hsub" id="r-fecha"></div><div class="modesel" id="ronda-seg" role="radiogroup" aria-label="Tipo de soporte"><button type="button" class="on" data-mode="vv" role="radio" aria-checked="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7"/><path d="M9.5 10c-1.9 0-4 1.7-4.3 4.4-.3 2.6-.5 5.3 1.3 6.4 1.6 1 2.9.1 3-1.4l.5-6.5"/><path d="M14.5 10c1.9 0 4 1.7 4.3 4.4.3 2.6.5 5.3-1.3 6.4-1.6 1-2.9.1-3-1.4l-.5-6.5"/></svg></i><span><b>ECMO VV</b><small>Respiratorio</small></span></button><button type="button" data-mode="va" role="radio" aria-checked="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.8-9.4C.8 7.7 2.5 4 6.2 4c2.1 0 3.9 1.3 4.5 2.9C11.3 5.3 13.1 4 15.2 4c3.7 0 5.4 3.7 4 7.1-2.3 4.8-9.8 9.4-9.8 9.4z"/></svg></i><span><b>ECMO VA</b><small>Cardiocirculatorio</small></span></button></div></div>
     <div class="rsum" id="r-sum"></div>
     <div class="content">
       <div class="r-demo" id="r-demo" role="status" hidden><span class="r-demo-tag">Ejemplo</span><span class="r-demo-tx">Valores ficticios. No se guardan ni generan informe.</span><button type="button" id="r-demo-vaciar">Vaciar</button></div>
@@ -268,6 +268,7 @@
       <div class="chips" id="calc-chips">
         <button class="on" data-tab="criterios">Indicación</button>
         <button data-tab="recirc">Recirculación</button>
+        <button data-tab="o2">DO₂ y VO₂</button>
         <button data-tab="hep">Heparina</button>
         <button data-tab="resp">RESP</button>
         <button data-tab="save">SAVE</button>
@@ -333,21 +334,59 @@
           <p class="hint">Fórmula del protocolo, solo para VV. Saturaciones en porcentaje.</p>
           <div class="slider">
             <div class="lbl"><span>S<sub>pre</sub>O₂ · drenaje</span><b><span id="spre-v">80</span>%</b></div>
-            <input type="range" id="spre" min="40" max="100" step="1" value="80">
+            <input type="range" id="spre" aria-label="SpreO₂, drenaje" min="40" max="100" step="1" value="80">
           </div>
           <div class="slider">
             <div class="lbl"><span>S<sub>post</sub>O₂ · retorno</span><b><span id="spost-v">100</span>%</b></div>
-            <input type="range" id="spost" min="40" max="100" step="1" value="100">
+            <input type="range" id="spost" aria-label="SpostO₂, retorno" min="40" max="100" step="1" value="100">
           </div>
           <div class="slider">
             <div class="lbl"><span>SvO₂ verdadera</span><b><span id="sv-v">65</span>%</b></div>
-            <input type="range" id="sv" min="30" max="90" step="1" value="65">
+            <input type="range" id="sv" aria-label="SvO₂ verdadera" min="30" max="90" step="1" value="65">
           </div>
           <div class="out">
             <div class="lbl2">Recirculación</div>
             <div class="big" id="recirc-val">—</div>
             <div class="sub" id="recirc-msg"></div>
           </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-o2">
+        <div class="card">
+          <h3>DO₂ y VO₂</h3>
+          <p class="hint">Oxígeno que llega a los tejidos y oxígeno que gastan.</p>
+          <div class="hep-out">
+            <div class="outbox"><div class="lbl2">DO₂ · aporte</div><div class="big" id="o2-do">—</div><div class="sub" id="o2-do-s"></div></div>
+            <div class="outbox"><div class="lbl2">VO₂ · consumo</div><div class="big" id="o2-vo">—</div><div class="sub" id="o2-vo-s"></div></div>
+          </div>
+          <div class="out">
+            <div class="lbl2">DO₂ / VO₂ · objetivo 3 o más</div>
+            <div class="big" id="o2-dv">—</div>
+            <div class="o2-bar" aria-hidden="true"><i id="o2-bar"></i></div>
+            <div class="sub" id="o2-msg"></div>
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>Gasto cardiaco total</span><b><span id="o2-gc-v">5</span> L/min</b></div>
+            <input type="range" id="o2-gc" min="1" max="15" step="0.1" value="5" aria-label="Gasto cardiaco total en litros por minuto">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>Hemoglobina</span><b><span id="o2-hb-v">9</span> g/dL</b></div>
+            <input type="range" id="o2-hb" min="4" max="18" step="0.1" value="9" aria-label="Hemoglobina en gramos por decilitro">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>SaO₂ arterial</span><b><span id="o2-sa-v">92</span> %</b></div>
+            <input type="range" id="o2-sa" min="50" max="100" step="1" value="92" aria-label="Saturación arterial en porcentaje">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>SvO₂ verdadera</span><b><span id="o2-sv-v">65</span> %</b></div>
+            <input type="range" id="o2-sv" min="30" max="90" step="1" value="65" aria-label="Saturación venosa verdadera en porcentaje">
+          </div>
+          <div class="slider">
+            <div class="lbl"><span>PaO₂</span><b><span id="o2-pa-v">70</span> mmHg</b></div>
+            <input type="range" id="o2-pa" min="30" max="500" step="1" value="70" aria-label="PaO₂ en milímetros de mercurio">
+          </div>
+          <p class="hint" style="margin:12px 0 0">En VV, usa la SvO₂ verdadera y no la premembrana: la recirculación la sube y el VO₂ sale bajo. En VA, el gasto total es el nativo más el flujo de la bomba.</p>
         </div>
       </div>
 
@@ -504,7 +543,7 @@
 
       <h3 class="rh">Hipoxemia refractaria</h3>
       <div class="steps"><div class="st-h">Diagnóstico diferencial, en orden</div><ol><li><b>Flujo efectivo bajo</b> (flujo − recirculación)</li><li><b>SvO₂ baja</b> por consumo o anemia: Hb &gt; 8; transfundir hasta ~10 si cae el flujo o hay hemólisis</li><li><b>Gasto cardiaco nativo alto</b>: sedar, controlar taquicardia, retirar inotrópicos</li><li><b>Fallo del oxigenador</b></li><li><b>Pérdida de pulmón residual</b> (neumotórax, atelectasia, derrame): reclutar, prono</li></ol></div>
-      <h4 class="rh4">Algoritmo del Clínic <span class="pill elso">EXTERNO</span></h4><div class="deflist tbl"><div class="dl-row"><span class="dl-k">PaO₂ postmembrana baja</span><span class="dl-v">Disfunción de membrana → recambio</span></div><div class="dl-row"><span class="dl-k">Normal + SvO₂ pre alta</span><span class="dl-v">Recirculación</span></div><div class="dl-row"><span class="dl-k">Normal + SvO₂ normal</span><span class="dl-v">Flujo inadecuado: subir rpm; revisar Hb, sedación y temperatura</span></div></div>
+      <h4 class="rh4">Algoritmo propuesto <span class="pill elso">EXTERNO</span></h4><div class="deflist tbl"><div class="dl-row"><span class="dl-k">PaO₂ postmembrana baja</span><span class="dl-v">Disfunción de membrana → recambio</span></div><div class="dl-row"><span class="dl-k">Normal + SvO₂ pre alta</span><span class="dl-v">Recirculación</span></div><div class="dl-row"><span class="dl-k">Normal + SvO₂ normal</span><span class="dl-v">Flujo inadecuado: subir rpm; revisar Hb, sedación y temperatura</span></div></div>
 
       <h3 class="rh">Recirculación</h3>
       <p class="rp">Sospecharla si <b>baja la SpO₂ y sube la SvO₂ premembrana a la vez</b>. Importa el patrón: no hay umbral validado. <a href="#" data-go="calc" data-calc-tab="recirc">Calculadora</a>.</p>
@@ -556,7 +595,7 @@
       </div>
 
       <h3 class="rh">Canulación<span class="pill chub">CHUB</span></h3>
-      <div class="deflist tbl"><div class="dl-row"><span class="dl-k">Fémoro-femoral <button type="button" class="esq-btn" data-esquema="va-femoro-femoral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Ver esquema</button></span><span class="dl-v">La más frecuente. Drenaje en AD, retorno femoral común · 23–25 / 17–21 Fr</span></div><div class="dl-row"><span class="dl-k">Retorno axilar izq. <button type="button" class="esq-btn" data-esquema="va-femoro-axilar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Ver esquema</button></span><span class="dl-v">Sin acceso femoral o si hace falta flujo anterógrado</span></div><div class="dl-row"><span class="dl-k">Central</span><span class="dl-v">Vasculopatía grave, periférica insuficiente o Arlequín · 28–36 / 18–22 Fr</span></div></div>
+      <div class="deflist tbl"><div class="dl-row"><span class="dl-k">Fémoro-femoral <button type="button" class="esq-btn" data-esquema="va-femoro-femoral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Ver esquema</button></span><span class="dl-v">La más frecuente. Drenaje en AD, retorno femoral común · 23–25 / 17–21 Fr</span></div><div class="dl-row"><span class="dl-k">Fémoro-axilar <button type="button" class="esq-btn" data-esquema="va-femoro-axilar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Ver esquema</button></span><span class="dl-v">Sin acceso femoral o si hace falta flujo anterógrado</span></div><div class="dl-row"><span class="dl-k">Central</span><span class="dl-v">Vasculopatía grave, periférica insuficiente o Arlequín · 28–36 / 18–22 Fr</span></div></div>
       <div class="note red"><b>Perfusión distal desde el inicio:</b> cánula en femoral superficial (o tibial posterior/dorsal). Vigilar <b>pulso pedio</b>; sin medias de compresión. Si hiperperfusión: reposicionar o <i>banding</i>.</div>
 
       <h3 class="rh">Distensión del VI</h3>
@@ -572,7 +611,7 @@
           <li>Subir la FiO₂ del respirador e identificar la causa del fallo respiratorio (EAP, neumonía).</li>
           <li>Aumentar el flujo de ECMO al máximo que permita la clínica.</li>
           <li>Reducir el gasto cardiaco nativo: sedación, control de taquicardia, retirar inotrópicos.</li>
-          <li>Convertir el flujo en anterógrado: retorno axilar izquierdo o reconversión central.</li>
+          <li>Convertir el flujo en anterógrado: canulación fémoro-axilar o reconversión central.</li>
           <li>Alternativa: V-VA mixta, cánula venosa de retorno adicional de menor calibre.</li>
         </ol>
         <p class="st-sig" style="margin:8px 0 0;color:var(--good)">Si ya hay función cardiaca óptima en destete: reconvertir a VV.</p>
@@ -649,7 +688,7 @@
 
   <!-- ============ COMPLICACIONES ============ -->
   <section id="screen-complicaciones" class="screen">
-    <div class="appbar hdr m-comp"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="sp"></span><button class="hbtn" data-find aria-label="Buscar en la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="hbtn" data-fav="complicaciones" aria-label="Añadir a favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></button></div><div class="hhead"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><div class="htxt"><h1 class="title">Complicaciones</h1><div class="hsub">Emergencias primero · algoritmos del Clínic</div></div></div></div>
+    <div class="appbar hdr m-comp"><div class="toprow"><button class="back" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="sp"></span><button class="hbtn" data-find aria-label="Buscar en la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="hbtn" data-fav="complicaciones" aria-label="Añadir a favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></button></div><div class="hhead"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><div class="htxt"><h1 class="title">Complicaciones</h1><div class="hsub">Emergencias primero · algoritmo propuesto</div></div></div></div>
     <div class="content">
       <div class="h2row"><h2 class="h2">Emergencias</h2><span class="hint2">Toca para el paso a paso</span></div>
       <div class="emgrid" id="em-grid"></div>
@@ -793,7 +832,7 @@
     <div class="content">
       <p class="ref-lede">Registro ELSO y scores de riesgo. Orientan la conversación, no son un pronóstico individual.</p>
 
-      <div class="card sv-card"><h3 class="ch">Registro ELSO · al alta</h3><p class="cap" id="elso-cap"></p><div class="segc" id="elso-seg" role="tablist"><button class="on" data-g="0">Adulto</button><button data-g="1">Pediátrico</button><button data-g="2">Neonatal</button></div><div id="elso-host"></div></div>
+      <div class="card sv-card"><h3 class="ch">Registro ELSO · al alta</h3><p class="cap" id="elso-cap"></p><div class="segc" id="elso-seg" role="group" aria-label="Edad"><button class="on" data-g="0">Adulto</button><button data-g="1">Pediátrico</button><button data-g="2">Neonatal</button></div><div id="elso-host"></div></div>
       <div class="card sv-card"><div class="chrow"><h3 class="ch">Por clase de riesgo</h3><div class="segc mini" id="score-seg"><button class="on" data-s="0">RESP</button><button data-s="1">SAVE</button></div></div><div id="score-host"></div><p class="cap" id="score-cap"></p></div>
     </div>
     <nav class="tabbar"><button class="tab" data-go="inicio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></i><span>Inicio</span></button><button class="tab" data-go="ronda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12h6M9 16h4"/></svg></i><span>Ronda</span></button><button class="tab" data-go="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12.5 11h2M8 15h2M12.5 15h2"/></svg></i><span>Calculadoras</span></button><button class="tab tab-em" data-go="complicaciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></i><span>Emergencias</span></button></nav>
@@ -849,7 +888,7 @@
     <div class="content">
       <div class="acerca-id">
         <img src="logo.jpg" alt="" width="64" height="64">
-        <div><b>ECMO HUB bedside</b><span>Versión 51</span></div>
+        <div><b>ECMO HUB bedside</b><span>Versión 52</span></div>
       </div>
       <p class="acerca-copy">© 2026 Luis Javier Pérez Bazaga. Todos los derechos reservados.</p>
       <p class="acerca-p">Desarrollada en el Servicio de Medicina Intensiva del Hospital Universitario de Badajoz (grupo de ECMO móvil).</p>
@@ -940,7 +979,7 @@
         <label class="srow"><span class="sd">Firma</span><input type="text" class="sinput" data-set="firma" placeholder="Tu nombre" maxlength="40"></label>
         <label class="srow"><span class="sd">Boxes de la unidad</span><input type="number" class="sinput num" data-set="boxes" min="1" max="40" inputmode="numeric"></label>
       </div>
-      <p class="about">ECMO a pie de cama · versión 51 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
+      <p class="about">ECMO a pie de cama · versión 52 · protocolo CHUB aprobado el 02/05/2024 · funciona sin conexión.</p>
     </div>
   </section>
 
@@ -973,6 +1012,7 @@
 <script src="reglas.js"></script>
 <script src="perlas-interactivas.js"></script>
 <script src="app.js"></script>
+<script src="nuevo-dibujos.js"></script>
 <script src="nuevo.js"></script>
 </body>
 </html>

@@ -50,7 +50,7 @@
 
       /* --- reglas --- */
       var f = [];
-      var CH = "Protocolo CHUB", EL = "ELSO 1.4", CL = "Algoritmos Clínic";
+      var CH = "Protocolo CHUB", EL = "ELSO 1.4", CL = "Algoritmo propuesto";
       function tagCat(from, cat) { for (var i = from; i < f.length; i++) if (!f[i].cat) f[i].cat = cat; }
 
       var _iCirc = f.length;
@@ -250,20 +250,24 @@
   // VA: el protocolo plantea la asistencia en el shock cardiogénico refractario con perfil
   // INTERMACS 1–2 o SCAI D–E. «Refractario» = IC < 2,2 con hipotensión o hipoperfusión
   // pese a volemia óptima y fármacos a dosis altas.
-  // o: { ic, perf, vol, farm: booleanos; scai: "A".."E"; intermacs: 1..7; abs, rel: nº marcadas }
+  // o: { ic, perf, vol, farm: true, false o sin contestar; scai: "A".."E"; intermacs: 1..7;
+  //      abs: nº de contraindicaciones absolutas, o sin contestar; rel: nº de relativas }
+  // «no» son los criterios que no cumple y «falta» lo que aún no se ha contestado: sin contestar no es «no cumple».
   function indicacionVA(o) {
     o = o || {};
-    var falta = [];
-    if (!o.ic) falta.push("IC < 2,2 L/min/m²");
-    if (!o.perf) falta.push("hipotensión o hipoperfusión");
-    if (!o.vol) falta.push("volemia optimizada");
-    if (!o.farm) falta.push("fármacos a dosis altas");
-    var refractario = !falta.length;
+    var no = [], falta = [];
+    [["ic", "IC < 2,2 L/min/m²"], ["perf", "hipotensión o hipoperfusión"], ["vol", "volemia optimizada"], ["farm", "fármacos a dosis altas"]].forEach(function (c) {
+      if (o[c[0]] === false) no.push(c[1]); else if (o[c[0]] !== true) falta.push(c[1]);
+    });
+    var refractario = !falta.length && !no.length;
     var perfil = o.scai === "D" || o.scai === "E" || o.intermacs === 1 || o.intermacs === 2;
-    if (!perfil) falta.push("SCAI D–E o INTERMACS 1–2");
-    var vacio = falta.length === 5 && !o.scai && !o.intermacs && !o.abs && !o.rel;
-    var v = o.abs > 0 ? "ex" : vacio ? "fd" : (refractario && perfil) ? "si" : "no";
-    return { v: v, refractario: refractario, perfil: perfil, falta: falta, cumple: 5 - falta.length, total: 5 };
+    if (!perfil) { // basta una de las dos escalas, así que solo es «no» con las dos contestadas
+      if (o.scai && o.intermacs) no.push("SCAI D–E o INTERMACS 1–2");
+      else falta.push(o.scai ? "perfil INTERMACS" : o.intermacs ? "etapa SCAI" : "etapa SCAI o perfil INTERMACS");
+    }
+    if (o.abs === undefined || o.abs === null) falta.push("contraindicaciones absolutas");
+    var v = o.abs > 0 ? "ex" : no.length ? "no" : falta.length ? "fd" : "si";
+    return { v: v, refractario: refractario, perfil: perfil, no: no, falta: falta };
   }
 
   // ECPR: el protocolo da dos listas que no coinciden. «si» = cumple las indicaciones
@@ -280,11 +284,21 @@
     if (o.pres !== true && o.pres !== false) falta.push("si fue presenciada");
     if (!o.ritmo) falta.push("ritmo o causa"); else if (o.ritmo === "otro") no.push("ritmo inicial distinto de FV/TV");
     if (o.rosc15 !== true && o.rosc15 !== false) falta.push("minutos de RCP"); else if (o.rosc15 === false) no.push("menos de 15 min de RCP convencional");
+    if (o.ex === undefined || o.ex === null) falta.push("exclusiones");
     var v = ex ? "ex" : no.length ? "no" : falta.length ? "fd" : (o.edad === "65" && o.lugar === "intra") ? "si" : "qz";
     return { v: v, no: no, falta: falta, ex: ex };
   }
 
-  var api = { evaluar: evaluar, indicacionVA: indicacionVA, indicacionECPR: indicacionECPR };
+  // ---------- DO₂ y VO₂ ----------
+  // Las mismas fórmulas que los valores derivados de la ronda. o: { hb g/dL, sao2 %, svo2 %, pao2 mmHg, gc L/min }
+  function oxigeno(o) {
+    var cao2 = o.hb * 1.34 * o.sao2 / 100 + 0.003 * (o.pao2 || 0), cvo2 = o.hb * 1.34 * o.svo2 / 100;
+    var do2 = o.gc * cao2 * 10, vo2 = o.gc * (cao2 - cvo2) * 10;
+    var ok = o.sao2 > o.svo2 && vo2 > 0;
+    return { cao2: cao2, cvo2: cvo2, do2: do2, vo2: ok ? vo2 : NaN, dv: ok ? do2 / vo2 : NaN, ext: ok ? vo2 / do2 * 100 : NaN };
+  }
+
+  var api = { evaluar: evaluar, indicacionVA: indicacionVA, indicacionECPR: indicacionECPR, oxigeno: oxigeno };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ECMO_REGLAS = api;
 })(typeof self !== "undefined" ? self : this);
