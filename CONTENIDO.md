@@ -10,7 +10,7 @@ Este documento dice de dónde sale cada bloque de contenido clínico de la app. 
 |---|---|
 | **ELSO** | Guías publicadas de la Extracorporeal Life Support Organization, citadas: *ELSO Guidelines for Adult Respiratory Failure* y *General Guidelines for all ECLS Cases* (v1.4, 2017) y el ELSO Live Registry. |
 | **CHUB** | Protocolo ECMO del Servicio de Medicina Intensiva del Complejo Hospitalario Universitario de Badajoz (aprobado el 02/05/2024) y sus anexos. Pertenece a sus autores. |
-| **Otras publicaciones** | Fuentes externas que no son ELSO: Algoritmos ECMO v2 del Hospital Clínic (2025), SCAI SHOCK (Naidu 2022), Kapur 2022, RESP y SAVE (Schmidt 2014-2015), EOLIA (Combes 2018) y Crs en ECMO VV (Ann Intensive Care 2023). |
+| **Otras publicaciones** | Fuentes externas que no son ELSO: Algoritmos ECMO v2 del Hospital Clínic (2025; en la app, «Algoritmo propuesto»), SCAI SHOCK (Naidu 2022), Kapur 2022, RESP y SAVE (Schmidt 2014-2015), EOLIA (Combes 2018) y Crs en ECMO VV (Ann Intensive Care 2023). |
 | **Propio** | Lo escrito para la app: calculadoras, motor de reglas de la ronda, redacción del informe, perlas interactivas y textos de apoyo. Usa umbrales de CHUB o ELSO, pero la lógica y la redacción son de la app. |
 
 > En pantalla, el contenido del protocolo lleva la etiqueta **CHUB**. Todas las fuentes externas, ELSO incluida, llevan la etiqueta **EXTERNO** (o **EXT** en Fuentes): hoy no hay una etiqueta «ELSO» separada.

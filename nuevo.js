@@ -678,7 +678,8 @@
       tot += +m[2]; lle += +m[1];
       b.style.setProperty("--p", 100 * m[1] / m[2]);
       b.className = cr ? "crit" : wa ? "warn" : +m[1] ? "ok" : "";
-      b.setAttribute("aria-label", $(".lbl", f).textContent + ", " + m[1] + " de " + m[2] + " valores" + (cr ? ", " + cr.textContent + " críticos" : "") + (wa ? ", " + wa.textContent + " a vigilar" : ""));
+      var nom = $(".lbl", f).textContent;
+      b.setAttribute("aria-label", (nom.indexOf(g[1]) === 0 ? nom : g[1] + " " + nom) + ", " + m[1] + " de " + m[2] + " valores" + (cr ? ", " + cr.textContent + " críticos" : "") + (wa ? ", " + wa.textContent + " a vigilar" : ""));
     });
     $$("#r-sum .badge").forEach(function (x) { x.innerHTML = x.textContent.replace(/^(\d+) /, "<b>$1</b> "); });
     $("#r-sum").insertAdjacentHTML("afterbegin", '<span class="n-tot" style="--p:' + 100 * lle / tot + '" role="img" aria-label="' + lle + " de " + tot + ' valores rellenos">' + anillo + '<b>' + lle + '</b></span>');
@@ -726,7 +727,8 @@
     h = titulo("vv", "Indicaciones");
     x = tras(h, ".kgrid");
     x.parentNode.insertBefore(caja('<svg class="n-pf" viewBox="-6 -6 332 172" role="img" aria-label="PaO₂/FiO₂: por debajo de 80, indicación; por debajo de 150, considerar">' + arco(0, 80, "var(--crit-dot)") + arco(80, 150, "#DFA43A") + arco(150, 400, "var(--good-line)") + marca(80) + marca(150) + '<text class="num" x="160" y="118" text-anchor="middle">P/F</text><text x="160" y="146" text-anchor="middle" font-size="14.500">PaO₂ / FiO₂</text></svg>', "n-blo n-arco"), x);
-    tras(h, "h4.rh4").nextElementSibling.classList.add("n-desl");
+    x = tras(h, "h4.rh4").nextElementSibling; x.classList.add("n-desl");
+    x.tabIndex = 0; x.setAttribute("role", "group"); x.setAttribute("aria-label", "Criterios de los ensayos");
     esquemas(titulo("vv", "Configuración"));
     // VV: ventilación, con el respirador de la perla
     h = titulo("vv", "Ventilación"); n = caja("", "n-banda");
@@ -816,6 +818,11 @@
   // Arranque: los criterios empiezan vacíos (en el clásico traen valores de ejemplo).
   E.vaciarCriterios();
   $("#screen-checklists .title").textContent = "Maletas";
-  enFlujo(); montaRonda(); montaGuias(); pintaRonda(); vigila();
+  // Cada pantalla es el contenido principal mientras se ve, y los apartados cuelgan de su título.
+  $$(".screen").forEach(function (s) { s.setAttribute("role", "main"); });
+  $$("#screen-vv h3.rh,#screen-va h3.rh,#screen-anticoag h3.rh,#screen-escalas h3.rh,#screen-calc h3,#screen-datos h3").forEach(function (h) { h.setAttribute("aria-level", "2"); });
+  enFlujo(); montaRonda(); montaGuias();
+  $$("#screen-vv h4,#screen-va h4").forEach(function (h) { h.setAttribute("aria-level", "3"); });
+  pintaRonda(); vigila();
   refrescaInicio(); refrescaPerlas(); controles(); pintaMenu(); barra();
 })();
