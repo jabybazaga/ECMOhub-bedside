@@ -79,12 +79,31 @@
     ["Calculadoras y escalas", function () { return '<div class="n-pila">' + [["Heparina y bivalirudina", "Bolo y dosis en UI/kg/h", "hep"], ["DO₂ y VO₂", "Aporte y consumo de oxígeno", "o2"], ["Recirculación", "Con las tres saturaciones", "recirc"], ["RESP", "Supervivencia en ECMO respiratorio", "resp"], ["SAVE", "Supervivencia en ECMO VA", "save"]].map(function (x) { return fila(x[0], x[1], 'data-n="calc" data-tab-ir="' + x[2] + '"'); }).join("") + fila("Escalas", "Murray, APSS, SCAI e INTERMACS", 'data-n="escalas"') + '</div>'; }],
     ["Maletas", function () { return '<div class="n-pila">' + filasMaletas() + '</div>'; }],
     ["Perlas", function () { return '<div class="n-pila">' + filasPerlas() + '</div>'; }],
-    ["Informes y datos", function () { return '<div class="n-pila">' + fila("Informes", "Resúmenes guardados de la ronda", 'data-n="informes"') + fila("Supervivencia", "Registro ELSO, RESP y SAVE", 'data-n="datos"') + fila("Fuentes", "Guías y artículos citados", 'data-n="fuentes"') + '</div>'; }]
+    ["Informes y datos", function () { return '<div class="n-pila">' + fila("Informes", "Resúmenes guardados de la ronda", 'data-n="informes"') + fila("Supervivencia", "Registro ELSO, RESP y SAVE", 'data-n="datos"') + fila("Fuentes", "Guías y artículos citados", 'data-n="fuentes"') + '</div>'; }],
+    ["Ajustes", panelAjustes]
   ];
+  // Lo que más se cambia, sin salir del menú y con efecto al momento. El resto, en la pantalla de Ajustes.
+  var AJ = [["tema", "Tema", [["auto", "Auto"], ["claro", "Claro"], ["oscuro", "Oscuro"], ["noche", "Noche"]]],
+    ["letra", "Tamaño de letra", [["0", "Normal"], ["1", "Grande"], ["2", "Muy grande"], ["3", "Máximo"]]],
+    ["densidad", "Casillas de la ronda", [["compacta", "Compactas"], ["comoda", "Amplias"]]]];
+  function panelAjustes() {
+    return AJ.map(function (a) {
+      return '<div class="n-aj n-aj-' + a[0] + '" role="group" aria-label="' + a[1] + '"><span>' + a[1] + '</span><div>' + a[2].map(function (o) {
+        return '<button type="button" data-aj="' + a[0] + '" data-v="' + o[0] + '" aria-pressed="' + (String(E.ajustes[a[0]]) === o[0]) + '">' + o[1] + '</button>'; }).join("") + '</div></div>';
+    }).join("") + '<p class="n-nota">Auto sigue el modo del móvil. Noche baja el brillo para no deslumbrar en el box.</p><button type="button" class="n-pill o" data-n="ajustes">Todos los ajustes</button>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-aj]");
+    if (!b) return;
+    var k = b.dataset.aj;
+    E.ajusta(k, k === "letra" ? +b.dataset.v : b.dataset.v); E.vibrar();
+    $$('[data-aj="' + k + '"]').forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    b.scrollIntoView({ block: "nearest" }); controles();
+  });
   function pintaMenu() {
     ent.innerHTML = '<button type="button" class="n-lk" data-n="ronda">Ronda diaria</button>' + MENU.map(function (m, i) {
       return '<div class="n-ac"><button type="button" aria-expanded="' + (i === abierto) + '" data-ac="' + i + '">' + m[0] + ic("mas") + '</button><div class="pn">' + (i === abierto ? m[1]() : "") + '</div></div>';
-    }).join("") + '<div class="n-lks"><button type="button" class="n-lk" data-n="ajustes">' + ic("ajustes") + 'Ajustes</button><button type="button" class="n-lk" data-n="acerca">' + ic("info") + 'Acerca de</button></div>';
+    }).join("") + '<div class="n-lks"><button type="button" class="n-lk" data-n="acerca">' + ic("info") + 'Acerca de</button></div>';
   }
   var resultados = [];
   function pintaBusqueda() {
@@ -125,7 +144,7 @@
       var h = $$("#screen-" + s + " h3.rh, #screen-" + s + " h2.h2").filter(function (x) { return normal(x.textContent).indexOf(normal(texto)) === 0; })[0];
       if (!h) return;
       var c = h.closest(".content");
-      c.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - (parseFloat(getComputedStyle(c).scrollPaddingTop) || 10)), behavior: "smooth" });
+      c.scrollTo({ top: Math.max(0, (h.getBoundingClientRect().top - c.getBoundingClientRect().top) / E.escala(c) + c.scrollTop - (parseFloat(getComputedStyle(c).scrollPaddingTop) || 10)), behavior: "smooth" });
     }, 90);
   }
   document.addEventListener("click", function (e) {
@@ -196,7 +215,7 @@
       herr(ESC, "Escalas", "Murray, APSS, SCAI SHOCK, INTERMACS, RESP y SAVE.", "Ver escalas", 'data-n="escalas"') +
       herr(img("aviso") + '<i class="n-luz"></i>', "Complicaciones", "Emergencias paso a paso y vigilancia diaria.", "Ver complicaciones", 'data-n="complicaciones"', "aviso") + '</div>' + ctl("n-c2") + '</section>' +
     '<section class="n-sec n-perl"><h2>Perlas</h2><p>Un problema del circuito en un minuto.</p><div class="n-carr" id="n-c3"></div>' + ctl("n-c3") + '<button type="button" class="n-pill o" data-n="perlas" id="n-todas" hidden></button></section>' +
-    '<section class="n-sec"><h2>Informes y datos</h2><div class="n-pila"><button type="button" class="n-fila" data-n="informes"><span><b>Informes</b><small>Resúmenes guardados de la ronda</small></span><i class="cu" id="n-inf" hidden style="font-style:normal"></i></button>' + fila("Supervivencia", "Registro ELSO, RESP y SAVE", 'data-n="datos"') + fila("Fuentes", "Guías y artículos citados", 'data-n="fuentes"') + '</div></section>' +
+    '<section class="n-sec"><h2>Informes, datos y ajustes</h2><div class="n-pila"><button type="button" class="n-fila" data-n="informes"><span><b>Informes</b><small>Resúmenes guardados de la ronda</small></span><i class="cu" id="n-inf" hidden style="font-style:normal"></i></button>' + fila("Supervivencia", "Registro ELSO, RESP y SAVE", 'data-n="datos"') + fila("Fuentes", "Guías y artículos citados", 'data-n="fuentes"') + fila("Ajustes", "Modo oscuro, tamaño de letra y más", 'data-n="ajustes"') + '</div></section>' +
     '<footer class="n-pie"><p><b>No sustituye al protocolo.</b> Consulta rápida a pie de cama; ante cualquier duda, el documento original.</p><p>© 2026 Luis Javier Pérez Bazaga</p><button type="button" data-n="acerca">Acerca de</button><button type="button" data-n="ajustes">Ajustes</button><button type="button" data-diseno-ir="clasico">Volver al diseño clásico</button></footer>';
   $("#screen-inicio").appendChild(ini);
 
@@ -666,7 +685,7 @@
     $$(".n-pasos button", ron).forEach(function (b) { if (b.dataset.gr === g) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     if (!mueve) return;
     // Midiendo el grupo: la barra de pasos es fija y su posición cambia al desplazar.
-    var c = $(".content", ron), nav = $(".n-pasos", ron), y = grupo(g).getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - nav.offsetHeight - bar.offsetHeight - bar.offsetTop - 8;
+    var c = $(".content", ron), nav = $(".n-pasos", ron), z = E.escala(c), y = (grupo(g).getBoundingClientRect().top - c.getBoundingClientRect().top - bar.offsetHeight - bar.offsetTop) / z + c.scrollTop - nav.offsetHeight - 8;
     if (c.scrollTop > y) c.scrollTop = y;
     $(".lbl", grupo(g)).tabIndex = -1; $(".lbl", grupo(g)).focus({ preventScroll: true });
   }

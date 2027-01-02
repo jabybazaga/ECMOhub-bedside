@@ -11,8 +11,8 @@
   --cond:"Red Hat Display","IBM Plex Sans",system-ui,sans-serif;
   --mono:"Red Hat Display","IBM Plex Sans",system-ui,sans-serif;
   --grafito:#1E2325; --arterial:#BF3430; --venosa:#2C69AC;
-  --barra:calc(max(12px,env(safe-area-inset-top,0px)) + 56px);
-  --dock:calc(max(12px,env(safe-area-inset-bottom,0px)) + 64px);
+  --b0:calc(max(12px,env(safe-area-inset-top,0px)) + 56px); --barra:var(--b0);
+  --d0:calc(max(12px,env(safe-area-inset-bottom,0px)) + 64px); --dock:var(--d0);
   --vidrio:rgba(255,255,255,.94); --vidrio-tx:#1E2325; --vidrio-b:#fff;
 }
 html:not([data-theme]){
@@ -367,7 +367,7 @@ html[data-theme="noche"] #n-dock button.on{background:#3A474F;color:#E2E8EC}
 @media (min-width:800px){.hdr,.appbar:not(.hdr),.appbar:not(.hdr){padding-inline:calc(50% - 380px)}.hdr .toprow{right:calc(50% - 380px)}.hdr.compact .toprow{right:auto}.rsum{width:760px;max-width:calc(100% - 28px);margin-inline:auto}.secnav,.chips{padding-inline:max(14px,calc(50% - 380px))}}
 @media (min-width:600px) and (orientation:portrait){.n-sl picture :is(img,video){object-position:50% 25%}}
 /* móvil apaisado: accesos pequeños a la derecha */
-@media (max-height:480px) and (orientation:landscape){:root{--dock:calc(max(8px,env(safe-area-inset-bottom,0px)) + 50px)}#n-dock{left:auto;right:16px;transform:none;bottom:max(8px,env(safe-area-inset-bottom,0px))}#n-dock button{width:56px;height:40px;font-size:0;gap:0}.n-hero{height:100vh;height:100dvh}.n-dots{display:none}.n-sl .tx{top:calc(var(--barra) + 14px)}.n-sl .ac{bottom:20px}.informe-box{left:16px;right:auto;width:300px;margin-inline:0!important;bottom:8px}.resbar{right:270px;bottom:8px}.hdr .hhead{min-height:60px}.n-ver{position:static}}
+@media (max-height:480px) and (orientation:landscape){:root{--d0:calc(max(8px,env(safe-area-inset-bottom,0px)) + 50px)}#n-dock{left:auto;right:16px;transform:none;bottom:max(8px,env(safe-area-inset-bottom,0px))}#n-dock button{width:56px;height:40px;font-size:0;gap:0}.n-hero{height:100vh;height:100dvh}.n-dots{display:none}.n-sl .tx{top:calc(var(--barra) + 14px)}.n-sl .ac{bottom:20px}.informe-box{left:16px;right:auto;width:300px;margin-inline:0!important;bottom:8px}.resbar{right:270px;bottom:8px}.hdr .hhead{min-height:60px}.n-ver{position:static}}
 .n-sl.alta picture :is(img,video){object-position:50% 0}
 @media (max-height:700px) and (orientation:portrait){.n-sl.alta p{display:none}}
 @media (max-width:379px){.n-sl.alta h2{font-size:29px}}
@@ -484,7 +484,7 @@ html[data-theme="noche"] #n-cartel{--cb:#1D262C;--ct:#C3CCD3}html[data-theme="no
 html[data-theme="noche"] :is(.n-cub,.n-enb,.n-banda,.n-circ,.n-carta,.n-ira .il){filter:brightness(.72)}
 
 /* portada de las guías: el circuito del paciente */
-.hdr.n-guia{border-radius:0 0 26px 26px;min-height:min(440px,58vh);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:22px;--tinte:#131D25}
+.hdr.n-guia{border-radius:0 0 26px 26px;min-height:calc(min(440px,58vh)/var(--z,1));display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:22px;--tinte:#131D25}
 .hdr.n-guia::before{background:var(--lamina)!important;animation:none!important}
 .hdr.n-guia::after{background:linear-gradient(rgba(13,20,26,.35),transparent 24%,transparent 52%,rgba(13,20,26,.88) 92%)}
 .n-cub{position:absolute;inset:calc(var(--barra) - 6px) 0 0;z-index:-1}
@@ -697,3 +697,29 @@ html.n-vt #n-bar{view-transition-name:barra}html.n-vt #n-dock{view-transition-na
 /* lo que se desplaza se funde bajo la barra, no asoma por sus bordes */
 .screen:not(#screen-inicio)::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--barra) + 16px);background:linear-gradient(var(--ground) 78%,transparent);z-index:5;opacity:0;pointer-events:none}
 .n-pleg .screen.on:not(#screen-inicio)::after{opacity:1}
+
+/* ==== ajustes ==== */
+/* letra ampliada: también Inicio, menú y cartel. Dentro de lo ampliado, las barras fijas siguen midiendo lo mismo en pantalla. */
+html[data-letra="1"]{--z:1.08}html[data-letra="2"]{--z:1.16}html[data-letra="3"]{--z:1.26}
+.content{--barra:calc(var(--b0)/var(--z,1));--dock:calc(var(--d0)/var(--z,1))}
+#n-inicio>:is(.n-sec,.n-osc,.n-pie),.n-mc,#n-cartel .cue{zoom:var(--z,1)}
+.n-aj{margin:0 0 18px}.n-aj>span{display:block;font-size:15px;color:var(--ink-2);margin-bottom:8px}
+.n-aj>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.n-aj-densidad>div{grid-template-columns:1fr 1fr}
+.n-aj button{min-height:48px;padding:6px 4px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:500 14px/1.15 var(--serif);box-shadow:inset 0 0 0 1px var(--line-2);transition:transform .14s var(--curva),box-shadow .16s var(--curva)}
+.n-aj button:active{transform:scale(.97)}
+.n-aj button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink);font-weight:700}
+.n-aj-letra button::before{content:"A";display:block;font:700 18px/30px var(--cond)}
+.n-aj-letra button:nth-child(2)::before{font-size:22px}.n-aj-letra button:nth-child(3)::before{font-size:26px}.n-aj-letra button:nth-child(4)::before{font-size:31px}
+.n-aj-tema button::before,[data-set="tema"] button::before{content:"";display:block;height:34px;margin:2px 3px 7px;border-radius:10px;background:var(--mu);box-shadow:inset 0 0 0 1px rgba(128,140,148,.55)}
+:is(.n-aj-tema,[data-set="tema"]) button{--mu:linear-gradient(115deg,#F4F6F7 50%,#1C2428 50%)}
+:is(.n-aj-tema,[data-set="tema"]) button[data-v="claro"]{--mu:linear-gradient(#fff 42%,#E3E7E9 42%)}
+:is(.n-aj-tema,[data-set="tema"]) button[data-v="oscuro"]{--mu:linear-gradient(#2C383E 42%,#151C20 42%)}
+:is(.n-aj-tema,[data-set="tema"]) button[data-v="noche"]{--mu:linear-gradient(#11181B 42%,#000 42%)}
+.segc[data-set="tema"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:none;padding:0}
+.segc[data-set="tema"] button{height:auto;min-height:76px;padding:6px 4px 10px;border-radius:16px;background:var(--surface-2);color:var(--ink)}
+.segc[data-set="tema"] button.on{box-shadow:inset 0 0 0 2.5px var(--ink);font-weight:700}
+.n-nota{margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--ink-2)}
+#screen-ajustes .grp{font:700 21px var(--cond);color:var(--ink);letter-spacing:-.01em;text-transform:none;margin:26px 4px 10px}
+#screen-ajustes .srow{min-height:54px}
+.n-aj-letra button{font-size:13px;padding-inline:2px}
+@media (max-width:379px){html:is([data-letra="2"],[data-letra="3"]) .n-aj:is(.n-aj-tema,.n-aj-letra)>div,html:is([data-letra="2"],[data-letra="3"]) .segc[data-set="tema"]{grid-template-columns:1fr 1fr}}

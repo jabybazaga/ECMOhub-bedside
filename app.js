@@ -1947,10 +1947,12 @@
     return t.replace(/\s+/g, " ").trim();
   }
   function textoDe(el) { return (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim(); }
+  // Con la letra ampliada el contenido lleva zoom: las medidas en pantalla y el desplazamiento van en escalas distintas.
+  function escala(c) { return c.getBoundingClientRect().width / c.offsetWidth || 1; }
   function scrollA(el) {
     var c = el.closest(".content");
     if (!c) return;
-    var y = el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - tope(c);
+    var y = (el.getBoundingClientRect().top - c.getBoundingClientRect().top) / escala(c) + c.scrollTop - tope(c);
     c.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
   function buildIndex() {
@@ -2752,7 +2754,8 @@
 
   // Lo que usa nuevo.js (diseño nuevo). Los datos y las reglas clínicas son los mismos en los dos diseños.
   window.ECMO = {
-    nuevo: NUEVO, ajustes: S, go: go, esc: esc, vibrar: vibrar, n0: n0, n1: n1, n2: n2,
+    nuevo: NUEVO, ajustes: S, go: go, escala: escala,
+    ajusta: function (k, v) { S[k] = v; onAjuste(k); }, esc: esc, vibrar: vibrar, n0: n0, n1: n1, n2: n2,
     actual: function () { return actual; }, modoRonda: function () { return modo; },
     buscar: buscar, irA: irA, buscador: function (v) { go("buscar"); var q = document.getElementById("q"); if (v !== undefined) q.value = v; renderSearch(); q.focus(); },
     capaAbierta: capaAbierta, capaCerrada: capaCerrada,
