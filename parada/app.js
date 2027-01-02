@@ -161,7 +161,7 @@
     if (k === clave) return; clave = k;
     var txt = { choque: "Choque dado", adre: "Adrenalina puesta", amio: "Amiodarona puesta", ritmo: "Parar y ver el ritmo" }, corto = { adre: "Puesta", amio: "Puesta", ritmo: "Ver ritmo", choque: "Dado" };
     document.getElementById("toca").innerHTML = l.map(function (x, i) {
-      return '<section class="ya' + (i ? " seg" : "") + '" data-id="' + x.id + '"><h2>' + esc(x.t) + "</h2><p>" + esc(x.d) + "</p>" + (x.a ? b(i ? corto[x.a] : txt[x.a], x.a) : "") + "</section>";
+      return '<section class="ya' + (i ? " seg" : "") + '" data-id="' + x.id + '"><h2>' + esc(x.t) + "</h2><p>" + esc(x.d) + "</p>" + (x.a ? b(i ? corto[x.a] : txt[x.a], x.a) : "") + (x.id === "choque" && !s.choques && c.p.tipo === "adulto" ? b("3 choques seguidos", "choque3", "", null, "solo si la parada se vio en un paciente monitorizado") : "") + "</section>";
     }).join("");
     document.getElementById("rec").innerHTML = r.map(function (x) { return '<button data-a="' + x.a + '">' + esc(x.t) + "</button>"; }).join("");
   }
@@ -249,7 +249,7 @@
   }
   function hPeso() {
     abre("Peso", '<label class="c">Peso en kg<input id="f-kg" inputmode="decimal" value="' + (P.pesoDe(c.p) ? P.num(c.p.kg) : "") + '"></label>' + b("Usar este peso", "pesook", "") +
-      '<h3>¿No lo sabes?</h3><p class="nota">Usa la cinta de longitud. Si no hay, estima por la edad:</p><div class="fila tres">' +
+      '<h3>¿No lo sabes?</h3><p class="nota">Pregunta a la familia o usa la cinta de longitud. Si no puedes, estima por la edad:</p><div class="fila tres">' +
       [["1 mes", 1], ["3 meses", 3], ["6 meses", 6], ["1 año", 12], ["2 años", 24], ["3 años", 36], ["4 años", 48], ["5 años", 60], ["6 años", 72], ["7 años", 84], ["8 años", 96], ["10 años", 120]].map(function (x) { var k = P.pesoPorEdad(x[1]); return q(x[0], "pesoest", P.num(k) + " kg", "", k); }).join("") + "</div>");
   }
   function hMetro() {
@@ -257,8 +257,9 @@
   }
   function hGuia() {
     abre("Guía de consulta", "<div>" + T.guia.map(function (g) { return "<details><summary>" + esc(g[0]) + "</summary><ul>" + g[1].map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>"; }).join("") + "</div>" +
-      '<p class="nota">Fuentes: European Resuscitation Council Guidelines 2025 (Resuscitation 2025;215 Supl. 1). Criterios de ECPR: protocolo ECMO del CHUB.</p>');
+      '<p class="nota">Fuentes: European Resuscitation Council Guidelines 2025 (Resuscitation 2025;215 Supl. 1). Peso por edad: fórmulas clásicas, no de esas guías. Criterios de ECPR: protocolo ECMO del CHUB.</p>');
   }
+  function abreGuia(t) { hoja.querySelectorAll("details").forEach(function (d) { if (d.textContent.indexOf(t) === 0) { d.open = true; d.scrollIntoView(); } }); }
   function crono(editable) {
     return '<div class="cron">' + P.informe(c2(), Date.now()).linea.map(function (l) {
       var f = '<span class="num">' + l.h + '</span><span class="num min">' + l.m + "</span><span>" + esc(l.x) + "</span>";
@@ -327,6 +328,7 @@
     ritmo: hRitmo,
     r: function (v) { var d = Date.now() - c.pausa; if (apunta("ritmo", { r: v, pausa: d < 120000 ? d : 0 })) { cierra(); pinta(); arriba(); } },
     choque: function () { if (apunta("choque")) { pinta(); arriba(); } },
+    choque3: function () { if (apunta("choque", { n: 3 })) { pinta(); arriba(); } },
     adre: function () { var s = est(); if (apunta("farm", { f: "adre", d: P.dosis("adre", c.p, s.adre + 1).d })) pinta(); },
     amio: function () { var s = est(); if (apunta("farm", { f: "amio", d: P.dosis("amio", c.p, s.amio + s.lido + 1).d })) pinta(); },
     farmacos: hFarmacos,
@@ -350,8 +352,8 @@
     metro: function () { if (metro.on) return hMetro(); audio(); metro.on = true; metro.prox = 0; pinta(); },
     metrooff: function () { metro.on = false; cierra(); pinta(); },
     guia: hGuia,
-    refractaria: function () { hGuia(); hoja.querySelectorAll("details")[3].open = true; hoja.querySelectorAll("details")[3].scrollIntoView(); },
-    cese: function () { hGuia(); var d = hoja.querySelectorAll("details"); d[d.length - 1].open = true; d[d.length - 1].scrollIntoView(); },
+    refractaria: function () { hGuia(); abreGuia("FV refractaria"); },
+    cese: function () { hGuia(); abreGuia("Cuándo parar"); },
     registro: hRegistro,
     edita: hEdita,
     horaok: function (id) {

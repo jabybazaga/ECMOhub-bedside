@@ -43,6 +43,21 @@ test("adrenalina cada 3–5 min", () => {
   assert.equal(st(3.99), "espera"); assert.equal(st(4), "ya"); assert.equal(st(5.99), "ya"); assert.equal(st(6), "tarde");
 });
 
+test("en niños la adrenalina se repite a los 4 min", () => {
+  const e = ev(...base, [1, "ritmo", ASI], [1, "farm", { f: "adre" }]);
+  assert.equal(P.estado(e, N, m(4.9)).adreEstado, "espera"); assert.equal(P.estado(e, N, m(5)).adreEstado, "ya");
+});
+
+test("3 choques seguidos: suman 3, pero cuentan como el primero para los fármacos", () => {
+  const e = ev(...base, [1, "ritmo", FV], [1, "choque", { n: 3 }], [3, "ritmo", FV], [3, "choque"]);
+  let s = P.estado(e, A, m(3.1)); assert.equal(s.choques, 4); assert.equal(s.adreEstado, "no"); assert.equal(s.anti, 0);
+  s = P.estado(e.concat(ev([5, "ritmo", FV], [5, "choque"])), A, m(5.1)); assert.equal(s.adreEstado, "ya"); assert.equal(s.anti, 1);
+});
+
+test("energía de adulto: 150 J como mínimo y después subir", () => {
+  assert.equal(P.energia(A, 1), "150 J o más"); assert.equal(P.energia(A, 2), "a más energía");
+});
+
 test("análisis a los 2 min del último choque o ritmo; aviso a 1:45", () => {
   const e = ev(...base, [1, "ritmo", ASI], [1, "farm", { f: "adre" }]);
   assert.deepEqual(ids(e, 2.5), ["rcp"]);

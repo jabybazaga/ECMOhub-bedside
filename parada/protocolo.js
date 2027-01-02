@@ -8,7 +8,7 @@
 
   var MIN = 60000;
   var CICLO = 2 * MIN, AVISO_AMBAR = 105000, AVISO_ROJO = 115000;
-  var ADRE_MIN = 3 * MIN, ADRE_MAX = 5 * MIN;
+  var ADRE_MIN = 3 * MIN, ADRE_MAX = 5 * MIN, ADRE_NINO = 4 * MIN;
 
   var RITMOS = {
     FV: { t: "Fibrilación ventricular", c: "FV", desf: true },
@@ -31,9 +31,10 @@
     return a <= 10 ? (a + 4) * 2 : null;
   }
 
-  // Energía del choque número n.
+  // Energía del choque número n. ERC 2025: adulto, 150 J como mínimo y subir si falla;
+  // niño, 4 J/kg y, pasados 5 choques, hasta 8 J/kg (máx. 360 J).
   function energia(p, n) {
-    if (!esNino(p)) return n <= 1 ? "150–200 J" : "200 J o más, hasta 360 J";
+    if (!esNino(p)) return n <= 1 ? "150 J o más" : "a más energía";
     var k = pesoDe(p), alta = n > 5;
     if (!k) return alta ? "sube hasta 8 J/kg" : "4 J/kg";
     return alta ? "hasta " + Math.min(360, Math.round(k * 8)) + " J" : Math.min(200, Math.round(k * 4)) + " J";
@@ -69,7 +70,7 @@
   }
 
   function estado(eventos, p, ahora) {
-    var s = { fase: "svb", choques: 0, adre: 0, amio: 0, lido: 0, ritmo: null, ritmo1: null, pendiente: false,
+    var s = { fase: "svb", choques: 0, tandas: 0, adre: 0, amio: 0, lido: 0, ritmo: null, ritmo1: null, pendiente: false,
       ciclo: null, ultAdre: null, inicio: null, rcp: null, rce: null, fin: null, motivo: null, avanzada: false,
       acceso: false, causas: {}, post: {}, noDesf: false, rcpMs: 0 };
     var rcpDesde = null;
@@ -84,7 +85,8 @@
           if (RITMOS[e.r].desf) s.pendiente = true;
           else { s.pendiente = false; s.noDesf = true; s.ciclo = e.t; }
           break;
-        case "choque": s.choques++; s.pendiente = false; s.ciclo = e.t; if (e.desa) { s.ritmo = "DESA_SI"; if (!s.ritmo1) s.ritmo1 = "DESA_SI"; } break;
+        case "choque": s.choques += e.n || 1; s.tandas++; // 3 seguidos cuentan como uno para los fármacos
+          s.pendiente = false; s.ciclo = e.t; if (e.desa) { s.ritmo = "DESA_SI"; if (!s.ritmo1) s.ritmo1 = "DESA_SI"; } break;
         case "farm":
           if (e.f === "adre") { s.adre++; s.ultAdre = e.t; }
           if (e.f === "amio") s.amio++;
@@ -102,25 +104,25 @@
     s.cicloMs = s.ciclo === null ? 0 : Math.max(0, ahora - s.ciclo);
     s.total = s.inicio === null ? 0 : Math.max(0, (s.fin || ahora) - s.inicio);
     s.desf = !!s.ritmo && RITMOS[s.ritmo].desf;
-    s.adreEstado = adrenalina(s, ahora);
+    s.adreEstado = adrenalina(s, ahora, esNino(p) ? ADRE_NINO : ADRE_MIN);
     s.anti = antiarritmico(s);
     return s;
   }
 
   // "no" = aún no toca · "espera" = ya dada, faltan minutos · "ya" · "tarde" = pasan de 5 min
-  function adrenalina(s, ahora) {
+  function adrenalina(s, ahora, min) {
     if (s.fase !== "sva" || !s.ritmo) return "no";
-    if (!s.adre) return s.noDesf || s.choques >= 3 ? "ya" : "no";
+    if (!s.adre) return s.noDesf || s.tandas >= 3 ? "ya" : "no";
     var d = ahora - s.ultAdre;
-    return d >= ADRE_MAX ? "tarde" : d >= ADRE_MIN ? "ya" : "espera";
+    return d >= ADRE_MAX ? "tarde" : d >= min ? "ya" : "espera";
   }
 
   // Número de dosis de antiarrítmico que toca ahora (0 = ninguna).
   function antiarritmico(s) {
     if (s.fase !== "sva" || !s.desf) return 0;
     var n = s.amio + s.lido;
-    if (n === 0 && s.choques >= 3) return 1;
-    if (n === 1 && s.choques >= 5) return 2;
+    if (n === 0 && s.tandas >= 3) return 1;
+    if (n === 1 && s.tandas >= 5) return 2;
     return 0;
   }
 
@@ -129,7 +131,7 @@
     var l = [];
     if (s.fase !== "sva") return l;
     if (s.pendiente) {
-      l.push({ id: "choque", a: "choque", t: "Descarga " + energia(p, s.choques + 1), d: "Comprime mientras carga. Oxígeno lejos, nadie toca al paciente." });
+      l.push({ id: "choque", a: "choque", t: "Descarga " + energia(p, s.tandas + 1), d: "Comprime mientras carga. Oxígeno lejos, nadie toca al paciente." + (esNino(p) ? "" : " ¿Dudas con la energía? Pon la máxima.") });
       return l;
     }
     if (!s.ritmo) l.push({ id: "ritmo1", a: "ritmo", t: "Parches puestos: analiza el ritmo", d: "Sin dejar de comprimir hasta que el monitor esté listo." });
@@ -148,7 +150,7 @@
   }
 
   function ritmoRCP(s, p) {
-    if (s.avanzada) return "Compresiones continuas a 100–120/min. " + (esNino(p) ? "Ventila a la frecuencia de su edad." : "Ventila a 10/min.");
+    if (s.avanzada) return "Compresiones continuas a 100–120/min. " + (esNino(p) ? "Ventilaciones/min: lactante 25, desde 1 año 20, desde 8 años 15, desde 12 años 10." : "Ventila a 10/min.");
     return (esNino(p) ? "15 compresiones y 2 ventilaciones" : "30 compresiones y 2 ventilaciones") + ", a 100–120/min.";
   }
 
@@ -157,7 +159,7 @@
     var l = [];
     if (s.fase !== "sva") return l;
     if (s.desf && s.choques >= 3) l.push({ a: "refractaria", t: "FV refractaria: revisa parches y avisa a ECMO" });
-    if (!s.acceso) l.push({ a: "via", t: "Falta acceso IV o intraóseo" });
+    if (!s.acceso) l.push({ a: "via", t: "Falta acceso IV, o intraóseo si no se consigue" });
     if (Object.keys(s.causas).length < 8) l.push({ a: "causas", t: "Repasa 4H y 4T (" + Object.keys(s.causas).length + " de 8)" });
     if (s.ritmo === "ASI" && s.rcpMs >= 20 * MIN) l.unshift({ a: "cese", t: "Más de 20 min en RCP y en asistolia: el líder valora si continuar" });
     return l;
@@ -182,7 +184,7 @@
       { i: "pam", t: "PAM por encima de 60–65 mmHg", d: "Línea arterial, volumen y noradrenalina." },
       { i: "ecg", t: "ECG de 12 derivaciones", d: "Si eleva el ST, coronariografía urgente." },
       { i: "causa", t: "Causa buscada", d: "Ecografía. TC si no está clara." },
-      { i: "temp", t: "Temperatura de 37,5 °C o menos", d: "Si sigue en coma, evita la fiebre de forma activa." },
+      { i: "temp", t: "Temperatura de 37,5 °C o menos", d: "Si sigue en coma, evita la fiebre de forma activa 36–72 h. Si está a 32–36 °C, no lo calientes de forma activa." },
       { i: "gluc", t: "Glucemia medida", d: "Evita hipoglucemia e hiperglucemia. Trata por encima de 180 mg/dl." },
       { i: "uci", t: "Cama de UCI avisada" }
     ],
@@ -190,9 +192,9 @@
       { i: "aire", t: "Vía aérea segura con capnografía" },
       { i: "o2", t: "SpO₂ 94–98 %" },
       { i: "co2", t: "PaCO₂ 35–45 mmHg" },
-      { i: "pam", t: "Presión arterial normal para su edad", d: "Evita la hipotensión. Volumen y vasoactivos." },
+      { i: "pam", t: "Presión arterial normal para su edad", d: "Sistólica y media por encima del percentil 10. Volumen y vasoactivos." },
       { i: "causa", t: "Causa buscada" },
-      { i: "temp", t: "Temperatura de 37,5 °C o menos" },
+      { i: "temp", t: "Sin fiebre", d: "Trátala siempre, con enfriamiento activo." },
       { i: "gluc", t: "Glucemia medida", d: "Corrige la hipoglucemia." },
       { i: "uci", t: "UCI pediátrica avisada" }
     ]
@@ -211,7 +213,7 @@
       case "rcp": return e.sin ? "Continúa la RCP sin choque" : "Inicio de la RCP";
       case "sva": return "Inicio del soporte vital avanzado";
       case "ritmo": return "Ritmo: " + RITMOS[e.r].t + (e.pausa >= 1000 ? " (pausa de " + Math.round(e.pausa / 1000) + " s)" : "");
-      case "choque": return "Choque" + (e.desa ? " con DESA" : "") + (e.j ? ", " + num(e.j) + " J" : "");
+      case "choque": return (e.n ? e.n + " choques seguidos" : "Choque") + (e.desa ? " con DESA" : "") + (e.j ? ", " + num(e.j) + " J" : "");
       case "farm": return (NOMBRES[e.f] || e.f) + (e.d ? " " + e.d : "");
       case "causa": return "Causa reversible. " + CAUSAS.filter(function (c) { return c.i === e.i; })[0].t + ": " + ST[e.st];
       case "post": return "Post-RCE: " + e.x;
